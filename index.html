@@ -640,7 +640,7 @@ body{background:#f3f7f9;color:var(--ink)}
 
 <script>
 // ===== Configuración =====
-const API_URL = 'https://script.google.com/macros/s/AKfycby1F0fu3pXnUFRyNd0UBpzT1yDuNR-KYphkeHYCqocBXAv0rHMgG-n6D8MenxHRRBiccA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzM2zEnrQ5rXN3sM0AqsBc6ASltbr2ApcdW-0r-D64lkiN60JvzL8Nl9AeqMoDzu579NQ/exec';
 const STOCK_BAJO = 5;          // se usa cuando el producto no tiene Stock_Minimo
 let DIAS_POR_VENCER = 90;   // se actualiza con la configuración del negocio
 
@@ -749,7 +749,7 @@ const VERSION_API_REQUERIDA = 8;
 function iniciarDatos() {
   const av = $('avisoVersion');
   if (av) { const antigua = (Number(sesion && sesion.version) || 0) < VERSION_API_REQUERIDA; av.classList.toggle('hidden', !antigua);
-    if (antigua) av.innerHTML = '<b>Apps Script desactualizado.</b> Las funciones nuevas (boleta interna, crédito, recetas, turnos, respaldo…) necesitan que publiques la versión nueva del Apps Script (Implementar → Administrar implementaciones → Editar → Nueva versión).'; }
+    if (antigua) av.innerHTML = '<b>Apps Script desactualizado</b> (publicado: versión ' + (Number(sesion.version) || 'anterior a la 7') + ' · requerida: ' + VERSION_API_REQUERIDA + '). Las funciones nuevas (boleta interna, crédito, recetas, turnos, respaldo…) necesitan que publiques la versión nueva del Apps Script (Implementar → Administrar implementaciones → Editar → Nueva versión). Después cierra sesión y vuelve a entrar.'; }
   apiPost({ accion: 'obtener_config' }).then(d => { config = Object.assign(config, d.config || {}); DIAS_POR_VENCER = Number(config.Dias_Alerta_Vencimiento) || 90; aplicarMarca(); if (productos.length) renderTodo(); }).catch(() => {});
   cargarProductos();
   apiPost({accion:'estado_caja'}).then(d=>{cajaAbierta=!!d.abierta;if(!cajaAbierta) toast('Apertura caja antes de registrar ventas',false);}).catch(()=>{});
