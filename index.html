@@ -157,7 +157,7 @@ body{background:#f3f7f9;color:var(--ink)}
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark">💊</div>
-        <div><div class="brand-name">FARMACIA <span>PRO 2.0</span></div><div class="brand-caption">Sistema de gestión farmacéutica</div></div>
+        <div class="min-w-0"><div id="brandName" class="brand-name">FARMACIA <span>PRO 2.0</span></div><div id="brandCaption" class="brand-caption">Sistema de gestión farmacéutica</div></div>
       </div>
       <div class="nav-label">MENÚ PRINCIPAL</div>
       <nav class="side-nav">
@@ -171,6 +171,7 @@ body{background:#f3f7f9;color:var(--ink)}
         <button id="btnNuevo" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">＋</span> Nuevo producto</button>
         <button id="btnInventario" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">▣</span> Inventario / Kardex</button>
         <button id="btnAlertas" class="nav-link" type="button"><span class="nav-ico">◷</span> Alertas de vencimiento <span id="badgeAlertas" class="hidden ml-auto text-[10px] font-bold bg-red-500 text-white rounded-full px-2 py-0.5">0</span></button>
+        <button id="btnConteo" class="nav-link" type="button"><span class="nav-ico">☑</span> Conteo de inventario</button>
         <div class="nav-section">INFORMES</div>
         <button id="btnReportes" class="nav-link" type="button"><span class="nav-ico">▤</span> Reportes</button>
         <div class="nav-section">CONFIGURACIÓN</div>
@@ -187,7 +188,7 @@ body{background:#f3f7f9;color:var(--ink)}
 
     <div class="workspace">
       <header class="topbar">
-        <div class="topbar-title"><span class="eyebrow">FARMACIA PRO 2.0 / OPERACIONES</span><h1>Punto de venta</h1></div>
+        <div class="topbar-title"><span id="topEyebrow" class="eyebrow">FARMACIA PRO 2.0 / OPERACIONES</span><h1>Punto de venta</h1></div>
         <div class="topbar-actions">
           <label class="search-wrap"><span>⌕</span><input id="buscador" type="search" autocomplete="off" placeholder="Buscar producto, principio activo o código..."></label>
           <button id="btnRecargar" class="icon-action" title="Actualizar" aria-label="Actualizar">↻</button>
@@ -199,7 +200,7 @@ body{background:#f3f7f9;color:var(--ink)}
       <main class="dashboard-content">
         <div id="avisoVersion" class="hidden mb-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800"></div>
         <section class="dashboard-welcome">
-          <div><span class="welcome-kicker">PANEL DE CONTROL</span><h2>Bienvenido a <span>FARMACIA PRO 2.0</span></h2><p>Administra tus ventas, inventario y operaciones desde un solo lugar.</p></div>
+          <div><span class="welcome-kicker">PANEL DE CONTROL</span><h2>Bienvenido a <span id="welcomeNombre">FARMACIA PRO 2.0</span></h2><p>Administra tus ventas, inventario y operaciones desde un solo lugar.</p></div>
           <div class="welcome-status"><i></i> Sistema operativo</div>
         </section>
         <div class="pos-layout">
@@ -304,7 +305,8 @@ body{background:#f3f7f9;color:var(--ink)}
         <select id="uActivo" class="inp"><option value="SI">Activo</option><option value="NO">Desactivado</option></select>
       </div>
       <input id="uClave" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="new-password" class="inp">
-      <div id="uLabsBox" class="space-y-1"><div class="lbl">Laboratorios asignados <span class="font-normal text-slate-500">(sin marcar = todos)</span></div><div id="uLabs" class="max-h-32 overflow-y-auto border rounded-lg p-2 grid grid-cols-2 gap-1 text-sm"></div></div>
+      <div id="uLabsBox" class="space-y-1"><div class="lbl">Laboratorios que puede VENDER <span class="font-normal text-slate-500">(sin marcar = todos)</span></div><div id="uLabs" class="max-h-32 overflow-y-auto border rounded-lg p-2 grid grid-cols-2 gap-1 text-sm"></div></div>
+      <div id="uLabsInvBox" class="space-y-1"><div class="lbl">Laboratorios asignados para INVENTARIO <span class="font-normal text-slate-500">(los que puede contar; sin marcar = no hace conteos)</span></div><div id="uLabsInv" class="max-h-32 overflow-y-auto border rounded-lg p-2 grid grid-cols-2 gap-1 text-sm"></div></div>
       <p id="uAyuda" class="text-xs text-slate-500"></p>
       <div class="flex gap-2">
         <button type="button" id="btnLimpiarUsuario" class="flex-1 border rounded-lg py-2 hover:bg-slate-50">Nuevo</button>
@@ -418,12 +420,14 @@ body{background:#f3f7f9;color:var(--ink)}
       <button id="btnCerrarClientes" class="text-slate-500 text-xl">✕</button>
     </div>
     <form id="formCliente" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-4">
+      <input type="hidden" id="clOrig">
+      <p id="clModo" class="hidden sm:col-span-2 lg:col-span-4 text-xs font-semibold text-amber-700"></p>
       <input id="clDoc" class="inp" placeholder="DNI / RUC *" maxlength="11" required>
       <input id="clNombre" class="inp" placeholder="Nombre / razón social *" required>
       <input id="clTelefono" class="inp" placeholder="Teléfono">
       <input id="clCorreo" class="inp" type="email" placeholder="Correo">
       <input id="clDireccion" class="inp sm:col-span-2 lg:col-span-3" placeholder="Dirección">
-      <button class="btn px-4 py-2" type="submit">Guardar cliente</button>
+      <div class="flex gap-2"><button id="btnClGuardar" class="btn px-4 py-2 flex-1" type="submit">Guardar cliente</button><button id="btnClCancelar" type="button" class="hidden border rounded-lg px-3 py-2 hover:bg-slate-50">Cancelar</button></div>
     </form>
     <div class="flex gap-2 mb-3"><input id="clBuscar" class="inp" placeholder="Buscar por documento, nombre o teléfono"></div>
     <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="text-slate-500"><th class="p-2">Documento</th><th class="p-2">Cliente</th><th class="p-2">Teléfono</th><th class="p-2">Correo</th><th class="p-2">Acción</th></tr></thead><tbody id="clBody"></tbody></table></div>
@@ -449,10 +453,23 @@ body{background:#f3f7f9;color:var(--ink)}
           <option value="reposicion">Reposición sugerida de medicamentos (por laboratorio)</option>
           <option value="recetas">Libro de recetas (ventas con receta)</option>
           <option value="creditos">Créditos por cobrar</option>
+          <option value="ventas_usuario">Ventas por usuario (cajero / vendedor)</option>
+          <option value="inv_diario">Inventario diario (movimiento del día por producto)</option>
+          <option value="conteos">Conteos de inventario realizados (diario / cíclico)</option>
+          <option value="conteos_dif">Diferencias de inventario (detalle)</option>
+          <option value="ciclo">Ciclo de inventario por laboratorio</option>
         </select>
       </label>
       <label class="lbl">Desde<input id="rDesde" type="date" class="inp mt-1"></label>
       <label class="lbl">Hasta<input id="rHasta" type="date" class="inp mt-1"></label>
+    </div>
+    <div id="rParamsInv" class="hidden grid sm:grid-cols-3 gap-3 mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+      <p class="sm:col-span-3 text-xs text-emerald-800">La fecha del inventario diario es la indicada en «Desde».</p>
+      <label class="lbl">Laboratorio<select id="riLab" class="inp mt-1"><option value="">Todos</option></select></label>
+      <label class="lbl flex items-end gap-2 pb-2"><input id="riSolo" type="checkbox" checked class="w-4 h-4"> Solo productos con movimiento</label>
+    </div>
+    <div id="rParamsConteo" class="hidden grid sm:grid-cols-3 gap-3 mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+      <label class="lbl">Tipo de conteo<select id="rcTipo" class="inp mt-1"><option value="">Todos</option><option value="DIARIO">Diario</option><option value="CICLICO">Cíclico</option><option value="LABORATORIO">Por laboratorio</option></select></label>
     </div>
     <div id="rParamsRepo" class="hidden grid sm:grid-cols-3 gap-3 mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
       <label class="lbl">Analizar ventas de los últimos (días)<input id="rpDias" type="number" min="1" max="365" value="30" class="inp mt-1"></label>
@@ -550,6 +567,7 @@ body{background:#f3f7f9;color:var(--ink)}
       <label class="lbl sm:col-span-2">Mensaje al pie de la boleta<input id="cfPie" maxlength="120" class="inp mt-1"></label>
       <label class="lbl">Días de alerta de vencimiento<input id="cfAlerta" type="number" min="30" max="365" class="inp mt-1"></label>
       <label class="lbl">Días de crédito por defecto<input id="cfCredito" type="number" min="1" max="365" class="inp mt-1"></label>
+      <label class="lbl">Ciclo de inventario (días por laboratorio)<input id="cfCiclo" type="number" min="7" max="365" class="inp mt-1"></label>
     </div>
     <p class="text-xs text-slate-500">La boleta interna tiene numeración propia del sistema (serie + correlativo). No es un comprobante electrónico de SUNAT ni reemplaza a uno.</p>
     <div class="flex gap-2"><button type="button" id="btnCancelarConfig" class="flex-1 border rounded-lg py-2 hover:bg-slate-50">Cancelar</button><button type="submit" id="btnGuardarConfig" class="btn flex-1 py-2">Guardar</button></div>
@@ -583,11 +601,46 @@ body{background:#f3f7f9;color:var(--ink)}
   </div>
 </div>
 
+<!-- ===== Modal Conteo de inventario ===== -->
+<div id="modalConteo" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-5xl p-5 max-h-[95vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-3"><div><h2 class="text-lg font-bold">☑ Conteo de inventario</h2><p class="text-xs text-slate-500">Diario, cíclico o por laboratorio. Solo puedes contar los laboratorios que te asignó el administrador.</p></div><button id="btnCerrarConteo" class="text-slate-500 hover:text-slate-800 text-xl">✕</button></div>
+    <div class="flex flex-wrap gap-2 mb-4"><button id="bc-contar" type="button">Contar</button><button id="bc-pend" type="button" class="hidden">Pendientes de aprobación</button><button id="bc-ciclo" type="button">Ciclo por laboratorio</button></div>
+
+    <div id="tabc-contar">
+      <div class="grid sm:grid-cols-4 gap-2 items-end mb-3">
+        <label class="lbl">Tipo de conteo<select id="ctTipo" class="inp mt-1"><option value="DIARIO">Diario · productos con movimiento hoy</option><option value="CICLICO">Cíclico · laboratorio que toca</option><option value="LABORATORIO">Por laboratorio · completo</option></select></label>
+        <label class="lbl">Laboratorio<select id="ctLab" class="inp mt-1"></select></label>
+        <label id="ctRxWrap" class="flex items-center gap-2 text-xs text-slate-600 pb-2"><input id="ctRx" type="checkbox" checked class="w-4 h-4"> Incluir medicamentos con receta</label>
+        <button id="btnCtCargar" type="button" class="btn py-2">Cargar lista</button>
+      </div>
+      <div id="ctInfo" class="text-sm text-slate-600 mb-2"></div>
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead id="ctHead" class="text-left text-slate-500"></thead><tbody id="ctBody"></tbody></table></div>
+      <div class="grid sm:grid-cols-4 gap-2 items-end mt-3">
+        <label class="lbl sm:col-span-3">Nota (opcional)<input id="ctNota" maxlength="120" class="inp mt-1" placeholder="Ej. conteo de la mañana, estante A"></label>
+        <button id="btnCtGuardar" type="button" class="btn py-2" disabled>Guardar conteo</button>
+      </div>
+      <p id="ctAyuda" class="text-xs text-slate-500 mt-2"></p>
+    </div>
+
+    <div id="tabc-pend" class="hidden">
+      <p class="text-xs text-slate-500 mb-2">Los conteos de los cajeros no modifican el stock hasta que los apruebes. Al aprobar se aplica la diferencia contada sobre el stock actual (no pisa ventas hechas mientras tanto).</p>
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-slate-500"><tr><th class="py-1 pr-2">Fecha</th><th class="pr-2">Tipo</th><th class="pr-2">Laboratorio</th><th class="pr-2">Contó</th><th class="pr-2 text-right">Prod.</th><th class="pr-2 text-right">Con dif.</th><th class="pr-2 text-right">Falta / Sobra</th><th class="pr-2 text-right">Valor (S/)</th><th></th></tr></thead><tbody id="cpBody"></tbody></table></div>
+      <div id="cpDetalle" class="hidden mt-4 rounded-lg border p-3"></div>
+    </div>
+
+    <div id="tabc-ciclo" class="hidden">
+      <p id="ccInfo" class="text-xs text-slate-500 mb-2"></p>
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-slate-500"><tr><th class="py-1 pr-2">Laboratorio</th><th class="pr-2 text-right">Productos</th><th class="pr-2">Último conteo</th><th class="pr-2 text-right">Días</th><th class="pr-2">Estado</th><th class="pr-2">Próximo</th><th class="pr-2">Responsables</th><th></th></tr></thead><tbody id="ccBody"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 hidden px-5 py-3 rounded-lg shadow-lg text-white font-medium z-50 max-w-[90vw]"></div>
 
 <script>
 // ===== Configuración =====
-const API_URL = 'https://script.google.com/macros/s/AKfycbx9fcWM3E5XS9bHu4DYgF9ItWSEfL_iYZsEPuv5jmAngcZLkFU4b2PcBA3CuFMlieEzvQ/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby1F0fu3pXnUFRyNd0UBpzT1yDuNR-KYphkeHYCqocBXAv0rHMgG-n6D8MenxHRRBiccA/exec';
 const STOCK_BAJO = 5;          // se usa cuando el producto no tiene Stock_Minimo
 let DIAS_POR_VENCER = 90;   // se actualiza con la configuración del negocio
 
@@ -652,6 +705,7 @@ function mostrarApp() {
   if (sesion.usuario.rol === 'SuperAdmin') { mostrarSuperAdmin(); return; }
   $('login').classList.add('hidden');
   $('app').classList.remove('hidden');
+  config = Object.assign({}, CONFIG_INICIAL); aplicarMarca();
   $('infoUsuario').textContent = sesion.usuario.nombre + ' · ' + sesion.usuario.rol + ' · ' + (sesion.usuario.empresa || 'FARMACIA PRO 2.0');
   if ($('sideUserName')) $('sideUserName').textContent = sesion.usuario.nombre;
   if ($('sideUserRole')) $('sideUserRole').textContent = sesion.usuario.rol;
@@ -679,13 +733,24 @@ async function mostrarSuperAdmin() {
     onSalir: msg => { host.classList.add('hidden'); if (host.shadowRoot) host.shadowRoot.innerHTML = ''; cerrarSesion(msg); } });
 }
 
-let config = { Negocio_Nombre: '', RUC: '', Direccion: '', Telefono: '', Serie_Boleta: 'B001', Pie_Boleta: '', Dias_Alerta_Vencimiento: '90', Dias_Credito: '15' };
-const VERSION_API_REQUERIDA = 7;
+const CONFIG_INICIAL = { Negocio_Nombre: '', RUC: '', Direccion: '', Telefono: '', Serie_Boleta: 'B001', Pie_Boleta: '', Dias_Alerta_Vencimiento: '90', Dias_Credito: '15', Dias_Ciclo: '30' };
+let config = Object.assign({}, CONFIG_INICIAL);
+// El nombre del sistema es el nombre del negocio con el que se inició sesión (o el configurado en «Datos del negocio»)
+function nombreNegocio() { return String(config.Negocio_Nombre || '').trim() || (sesion && sesion.usuario && sesion.usuario.empresa) || ''; }
+function aplicarMarca() {
+  const n = sesion ? nombreNegocio() : '';
+  document.title = (n || 'FARMACIA PRO 2.0') + ' | Sistema de gestión';
+  const bn = $('brandName'); bn.innerHTML = n ? esc(n) : 'FARMACIA <span>PRO 2.0</span>'; bn.title = n; bn.style.fontSize = n.length > 26 ? '13px' : n.length > 17 ? '15px' : '';
+  $('brandCaption').textContent = n ? 'Sistema de gestión' : 'Sistema de gestión farmacéutica';
+  $('topEyebrow').textContent = (n || 'FARMACIA PRO 2.0').toUpperCase() + ' / OPERACIONES';
+  $('welcomeNombre').textContent = n || 'FARMACIA PRO 2.0';
+}
+const VERSION_API_REQUERIDA = 8;
 function iniciarDatos() {
   const av = $('avisoVersion');
   if (av) { const antigua = (Number(sesion && sesion.version) || 0) < VERSION_API_REQUERIDA; av.classList.toggle('hidden', !antigua);
     if (antigua) av.innerHTML = '<b>Apps Script desactualizado.</b> Las funciones nuevas (boleta interna, crédito, recetas, turnos, respaldo…) necesitan que publiques la versión nueva del Apps Script (Implementar → Administrar implementaciones → Editar → Nueva versión).'; }
-  apiPost({ accion: 'obtener_config' }).then(d => { config = Object.assign(config, d.config || {}); DIAS_POR_VENCER = Number(config.Dias_Alerta_Vencimiento) || 90; if (productos.length) renderTodo(); }).catch(() => {});
+  apiPost({ accion: 'obtener_config' }).then(d => { config = Object.assign(config, d.config || {}); DIAS_POR_VENCER = Number(config.Dias_Alerta_Vencimiento) || 90; aplicarMarca(); if (productos.length) renderTodo(); }).catch(() => {});
   cargarProductos();
   apiPost({accion:'estado_caja'}).then(d=>{cajaAbierta=!!d.abierta;if(!cajaAbierta) toast('Apertura caja antes de registrar ventas',false);}).catch(()=>{});
 }
@@ -727,9 +792,9 @@ function pedirCambioClave(forzado) {
 }
 
 function cerrarSesion(msg) {
-  sesion = null; carrito = {}; productos = [];
+  sesion = null; carrito = {}; productos = []; config = Object.assign({}, CONFIG_INICIAL); aplicarMarca();
   try { sessionStorage.removeItem('sesion'); } catch (e) {}
-  ['modal', 'modalUsuarios', 'modalInv', 'modalVentas', 'modalCaja', 'modalClientes', 'modalReportes', 'modalAlertas', 'modalEquiv', 'modalCreditos', 'modalTurnos', 'modalConfig', 'modalMant'].forEach(id => $(id).classList.add('hidden'));
+  ['modal', 'modalUsuarios', 'modalInv', 'modalVentas', 'modalCaja', 'modalClientes', 'modalReportes', 'modalAlertas', 'modalEquiv', 'modalCreditos', 'modalTurnos', 'modalConfig', 'modalMant', 'modalConteo'].forEach(id => $(id).classList.add('hidden'));
   $('app').classList.add('hidden');
   if ($('modalClave')) $('modalClave').remove();
   $('login').classList.remove('hidden');
@@ -1178,7 +1243,7 @@ function renderUsuarios() {
   $('listaUsuarios').innerHTML = usuarios.length ? usuarios.map(u =>
     '<div class="flex items-center justify-between py-2"><div>' +
       '<div class="font-medium">' + esc(u.Nombre) + (u.Activo === 'NO' ? ' <span class="text-xs text-red-600">(desactivado)</span>' : '') + '</div>' +
-      '<div class="text-xs text-slate-500">' + esc(u.Usuario) + ' · ' + (u.Rol === 'Admin' ? 'Administrador' : 'Cajero') + (u.Laboratorios ? ' · Labs: ' + esc(u.Laboratorios.split(';').join(', ')) : '') + '</div></div>' +
+      '<div class="text-xs text-slate-500">' + esc(u.Usuario) + ' · ' + (u.Rol === 'Admin' ? 'Administrador' : 'Cajero') + (u.Laboratorios ? ' · Vende: ' + esc(u.Laboratorios.split(';').join(', ')) : '') + (u.Labs_Inventario ? ' · Inventario: ' + esc(u.Labs_Inventario.split(';').join(', ')) : '') + '</div></div>' +
       '<button data-uedit="' + esc(u.Usuario) + '" class="text-xs text-blue-600 hover:underline">✏️ Editar</button></div>'
   ).join('') : '<p class="text-sm text-slate-400 py-2">No hay usuarios.</p>';
 }
@@ -1189,7 +1254,7 @@ function limpiarFormUsuario() {
   $('uNombre').value = ''; $('uRol').value = 'Cajero'; $('uActivo').value = 'SI'; $('uClave').value = '';
   $('uClave').required = true;
   $('uAyuda').textContent = 'El usuario no se podrá cambiar después. Usa letras, números, punto, guion.';
-  renderLabsUsuario('');
+  renderLabsUsuario('', '');
 }
 
 function editarUsuario(nombreUsuario) {
@@ -1199,14 +1264,19 @@ function editarUsuario(nombreUsuario) {
   $('uNombre').value = u.Nombre; $('uRol').value = u.Rol; $('uActivo').value = u.Activo; $('uClave').value = '';
   $('uClave').required = false;
   $('uAyuda').textContent = 'Deja la contraseña vacía para no cambiarla.';
-  renderLabsUsuario(u.Laboratorios || '');
+  renderLabsUsuario(u.Laboratorios || '', u.Labs_Inventario || '');
 }
 
 function laboratoriosCatalogo() { return [...new Set(productos.map(p => String(p.Laboratorio || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)); }
-function renderLabsUsuario(seleccion) {
-  const sel = String(seleccion || '').split(';').filter(Boolean), todos = [...new Set([...laboratoriosCatalogo(), ...sel])].sort((a, b) => a.localeCompare(b));
-  $('uLabs').innerHTML = todos.length ? todos.map(l => '<label class="flex items-center gap-1"><input type="checkbox" class="ulab" value="' + esc(l) + '"' + (sel.some(x => norm(x) === norm(l)) ? ' checked' : '') + '> ' + esc(l) + '</label>').join('') : '<span class="text-xs text-slate-400 col-span-2">Aún no hay laboratorios registrados en los productos.</span>';
-  $('uLabsBox').classList.toggle('hidden', $('uRol').value === 'Admin');
+function renderLabsUsuario(seleccion, seleccionInv) {
+  const marcar = (id, clase, sel) => {
+    const lista = String(sel || '').split(';').filter(Boolean), todos = [...new Set([...laboratoriosCatalogo(), ...lista])].sort((a, b) => a.localeCompare(b));
+    $(id).innerHTML = todos.length ? todos.map(l => '<label class="flex items-center gap-1"><input type="checkbox" class="' + clase + '" value="' + esc(l) + '"' + (lista.some(x => norm(x) === norm(l)) ? ' checked' : '') + '> ' + esc(l) + '</label>').join('')
+      : '<span class="text-xs text-slate-400 col-span-2">Aún no hay laboratorios registrados en los productos.</span>';
+  };
+  marcar('uLabs', 'ulab', seleccion); marcar('uLabsInv', 'ulabinv', seleccionInv);
+  const admin = $('uRol').value === 'Admin';
+  $('uLabsBox').classList.toggle('hidden', admin); $('uLabsInvBox').classList.toggle('hidden', admin);
 }
 async function guardarUsuarioWeb(e) {
   e.preventDefault();
@@ -1214,7 +1284,7 @@ async function guardarUsuarioWeb(e) {
   btn.disabled = true; btn.textContent = 'Guardando...';
   try {
     await apiPost({ accion: 'guardar_usuario',
-      datos: { Usuario: $('uUsuario').value, Nombre: $('uNombre').value, Rol: $('uRol').value, Activo: $('uActivo').value, Clave: $('uClave').value, Laboratorios: [...document.querySelectorAll('.ulab:checked')].map(i => i.value) } });
+      datos: { Usuario: $('uUsuario').value, Nombre: $('uNombre').value, Rol: $('uRol').value, Activo: $('uActivo').value, Clave: $('uClave').value, Laboratorios: [...document.querySelectorAll('.ulab:checked')].map(i => i.value), Labs_Inventario: [...document.querySelectorAll('.ulabinv:checked')].map(i => i.value) } });
     toast('✅ Usuario guardado');
     limpiarFormUsuario();
     const d = await apiPost({ accion: 'listar_usuarios' }); usuarios = d.usuarios; renderUsuarios();
@@ -1458,22 +1528,30 @@ async function cargarClientes() {
 function renderClientes() {
   const q = norm(($('clBuscar').value || '').trim());
   const lista = clientes.filter(c => !q || norm([c.Documento,c.Nombre,c.Telefono,c.Correo].join(' ')).includes(q));
-  $('clBody').innerHTML = lista.map(c => '<tr class="border-t"><td class="p-2">' + esc(c.Documento) + '</td><td class="p-2">' + esc(c.Nombre) + '</td><td class="p-2">' + esc(c.Telefono || '') + '</td><td class="p-2">' + esc(c.Correo || '') + '</td><td class="p-2"><button type="button" class="text-emerald-700 underline" data-cliente="' + esc(c.Documento) + '">Usar / Editar</button></td></tr>').join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">No hay clientes</td></tr>';
+  $('clBody').innerHTML = lista.map(c => '<tr class="border-t"><td class="p-2">' + esc(c.Documento) + '</td><td class="p-2">' + esc(c.Nombre) + '</td><td class="p-2">' + esc(c.Telefono || '') + '</td><td class="p-2">' + esc(c.Correo || '') + '</td><td class="p-2 whitespace-nowrap"><button type="button" class="text-emerald-700 underline" data-cliente="' + esc(c.Documento) + '">Usar en la venta</button> <button type="button" class="text-blue-600 underline ml-2" data-cleditar="' + esc(c.Documento) + '">✏️ Editar</button></td></tr>').join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">No hay clientes</td></tr>';
 }
 async function guardarClienteWeb(e) {
   e.preventDefault();
   try {
-    const datos = { Documento:$('clDoc').value.trim(), Nombre:$('clNombre').value.trim(), Telefono:$('clTelefono').value.trim(), Correo:$('clCorreo').value.trim(), Direccion:$('clDireccion').value.trim() };
+    const orig = $('clOrig').value, datos = { Documento:$('clDoc').value.trim(), Nombre:$('clNombre').value.trim(), Telefono:$('clTelefono').value.trim(), Correo:$('clCorreo').value.trim(), Direccion:$('clDireccion').value.trim(), Documento_Original: orig };
     await apiPost({ accion:'guardar_cliente', datos });
-    $('formCliente').reset(); await cargarClientes(); toast('Cliente guardado correctamente');
+    cancelarEdicionCliente(); await cargarClientes(); toast(orig ? 'Cliente actualizado correctamente' : 'Cliente guardado correctamente');
   } catch(err) { toast(err.message, false); }
 }
 function usarCliente(c) {
   $('cDoc').value = c.Documento || ''; $('cNombre').value = c.Nombre || ''; $('cTelefono').value = c.Telefono || ''; $('cDireccion').value = c.Direccion || '';
   $('cBuscar').value = '';
-  $('clDoc').value = c.Documento || ''; $('clNombre').value = c.Nombre || '';
-  $('clTelefono').value = c.Telefono || ''; $('clCorreo').value = c.Correo || ''; $('clDireccion').value = c.Direccion || '';
+  cancelarEdicionCliente();
   $('modalClientes').classList.add('hidden');
+}
+function cancelarEdicionCliente() {
+  $('formCliente').reset(); $('clOrig').value = ''; $('clModo').classList.add('hidden'); $('btnClCancelar').classList.add('hidden'); $('btnClGuardar').textContent = 'Guardar cliente';
+}
+function editarClienteForm(doc) {
+  const c = clientes.find(x => String(x.Documento) === String(doc)); if (!c) return;
+  $('clOrig').value = c.Documento; $('clDoc').value = c.Documento || ''; $('clNombre').value = c.Nombre || ''; $('clTelefono').value = c.Telefono || ''; $('clCorreo').value = c.Correo || ''; $('clDireccion').value = c.Direccion || '';
+  $('clModo').textContent = '✏️ Editando a ' + (c.Nombre || c.Documento) + '. Puedes corregir cualquier dato, incluso el documento (las ventas antiguas conservan el documento con el que se hicieron).';
+  $('clModo').classList.remove('hidden'); $('btnClCancelar').classList.remove('hidden'); $('btnClGuardar').textContent = 'Actualizar cliente'; $('clNombre').focus();
 }
 function imprimirComprobante(id) {
   const v = ventas.find(x => String(x.ID_Venta) === String(id));
@@ -1486,7 +1564,12 @@ let reporteActual = { titulo: '', columnas: [], filas: [], resumen: [] };
 const AVISOS_REP = {
   reposicion: 'Sugerencia = (promedio diario vendido × días de cobertura + stock mínimo) − stock vendible. Un lote vencido cuenta como stock 0. El pedido se redondea hacia arriba a cajas/packs completos y se agrupa por laboratorio para armar la orden de compra. El costo usa el precio de compra por caja registrado en el producto.',
   recetas: 'Libro de recetas: ventas que incluyeron medicamentos con receta, con los datos del médico, paciente y la boleta interna.',
-  creditos: 'Saldos pendientes de ventas a crédito al día de hoy. Para registrar un cobro usa «Créditos por cobrar».'
+  creditos: 'Saldos pendientes de ventas a crédito al día de hoy. Para registrar un cobro usa «Créditos por cobrar».',
+  ventas_usuario: 'Ventas vigentes por usuario en el rango de fechas. Las ventas anuladas se muestran aparte y no suman al total. Digital = Yape, Plin, tarjeta y transferencia.',
+  inv_diario: 'Movimiento del día por producto: stock inicial + entradas + ventas (neto de anulaciones y cambios) + otras salidas + ajustes = stock final. La fecha es la indicada en «Desde».',
+  conteos: 'Conteos físicos registrados en el rango. PENDIENTE = esperando aprobación del administrador; el valor de la diferencia se calcula al precio de compra.',
+  conteos_dif: 'Solo las líneas con diferencia entre el sistema y el conteo físico. Negativo = faltante, positivo = sobrante.',
+  ciclo: 'Cada laboratorio debe contarse completo al menos una vez cada ciclo (días configurables en «Datos del negocio»).'
 };
 
 function abrirReportes() {
@@ -1497,8 +1580,8 @@ function abrirReportes() {
   }
   if (!$('rHasta').value) $('rHasta').value = hoyISO();
   const admin = esAdmin();
-  { const sl = $('rpLab'), prev = sl.value; sl.innerHTML = '<option value="">Todos</option>' + laboratoriosCatalogo().map(l => '<option>' + esc(l) + '</option>').join(''); sl.value = prev; }
-  ['inventario', 'valorizado', 'bajo_stock', 'alertas', 'kardex', 'reposicion', 'recetas', 'creditos'].forEach(v => {
+  ['rpLab', 'riLab'].forEach(id => { const sl = $(id), prev = sl.value; sl.innerHTML = '<option value="">Todos</option>' + laboratoriosCatalogo().map(l => '<option>' + esc(l) + '</option>').join(''); sl.value = prev; });
+  ['inventario', 'valorizado', 'bajo_stock', 'alertas', 'kardex', 'reposicion', 'recetas', 'creditos', 'ventas_usuario', 'inv_diario', 'conteos', 'conteos_dif', 'ciclo'].forEach(v => {
     const op = $('rTipo').querySelector('option[value="' + v + '"]');
     if (op) op.disabled = !admin;
   });
@@ -1614,6 +1697,44 @@ async function generarReporte() {
       resumen = [['Créditos pendientes', String(q.n || 0)], ['Saldo por cobrar', moneda(q.saldo)], ['Créditos vencidos', String(q.vencidos || 0)], ['Saldo vencido', moneda(q.saldo_vencido)]];
       columnas = ['Cliente', 'Documento', 'Teléfono', 'Boleta interna', 'Fecha venta', 'Total (S/)', 'Pago inicial (S/)', 'Abonado (S/)', 'Saldo (S/)', 'Vence', 'Días de atraso'];
       filas = (d.creditos || []).map(c => [c.Cliente_Nombre, c.Cliente_Doc, c.Cliente_Telefono, c.Numero_Boleta, c.Fecha, Number(c.Total).toFixed(2), Number(c.Inicial).toFixed(2), c.Abonos.reduce((t, a) => t + a.monto, 0).toFixed(2), Number(c.Saldo).toFixed(2), c.Vence, c.Atraso > 0 ? c.Atraso : 0]);
+    } else if (tipo === 'ventas_usuario') {
+      const d = await apiPost({ accion: 'reporte_ventas_usuario', desde, hasta });
+      const q = d.resumen;
+      titulo = 'Ventas por usuario';
+      resumen = [['Total vendido', moneda(q.total)], ['N.º de ventas', String(q.ventas)], ['Ticket promedio', moneda(q.ticket)], ['Ventas anuladas', String(q.anuladas)]];
+      columnas = ['Usuario', 'Nombre', 'N.º ventas', 'Efectivo (S/)', 'Digital (S/)', 'A crédito (S/)', 'Descuentos (S/)', 'Total vendido (S/)', 'Ticket promedio (S/)', 'Anuladas (N.º)', 'Anuladas (S/)'];
+      filas = (d.filas || []).map(x => [x.Usuario, x.Nombre, x.Ventas, x.Efectivo.toFixed(2), x.Digital.toFixed(2), x.Credito.toFixed(2), x.Descuentos.toFixed(2), x.Total.toFixed(2), x.Ticket_Promedio.toFixed(2), x.Anuladas, x.Monto_Anulado.toFixed(2)]);
+    } else if (tipo === 'inv_diario') {
+      const d = await apiPost({ accion: 'reporte_inventario_diario', fecha: desde, laboratorio: $('riLab').value, solo_movimiento: $('riSolo').checked });
+      const q = d.resumen;
+      titulo = 'Inventario diario · ' + d.fecha + ($('riLab').value ? ' · ' + $('riLab').value : '');
+      resumen = [['Productos listados', String(q.productos)], ['Entradas (unid.)', String(q.entradas)], ['Vendidas neto (unid.)', String(q.vendidas)], ['Otras salidas / ajustes', q.salidas + ' / ' + (q.ajustes > 0 ? '+' : '') + q.ajustes]];
+      columnas = ['Laboratorio', 'Producto', 'Concentración', 'Stock inicial', 'Entradas', 'Ventas (neto)', 'Otras salidas', 'Ajustes inventario', 'Stock final', 'Valor final al costo (S/)'];
+      filas = (d.filas || []).map(x => [x.Laboratorio || 'Sin laboratorio', x.Producto, x.Concentracion, x.Stock_Inicial, x.Entradas, x.Ventas, x.Otras_Salidas, x.Ajustes, x.Stock_Final, x.Valor_Final === '' ? '—' : Number(x.Valor_Final).toFixed(2)]);
+    } else if (tipo === 'conteos' || tipo === 'conteos_dif') {
+      const d = await apiPost({ accion: 'conteo_listar', desde, hasta, tipo: $('rcTipo').value, con_detalle: tipo === 'conteos_dif' });
+      const lista = d.conteos || [];
+      if (tipo === 'conteos') {
+        titulo = 'Conteos de inventario realizados';
+        const neto = lista.filter(x => x.Estado !== 'RECHAZADO').reduce((a, x) => a + x.Valor_Dif, 0);
+        resumen = [['Conteos', String(lista.length)], ['Aplicados', String(lista.filter(x => x.Estado === 'APLICADO').length)], ['Pendientes / rechazados', lista.filter(x => x.Estado === 'PENDIENTE').length + ' / ' + lista.filter(x => x.Estado === 'RECHAZADO').length], ['Valor neto de diferencias', moneda(neto)]];
+        columnas = ['Fecha', 'Tipo', 'Laboratorio', 'Contó', 'Estado', 'Productos', 'Con diferencia', 'Faltante (unid.)', 'Sobrante (unid.)', 'Valor diferencia (S/)', 'Revisó', 'Nota / motivo'];
+        filas = lista.map(x => [x.Fecha, NOMBRE_TIPO_CONTEO[x.Tipo] || x.Tipo, x.Laboratorio, x.Usuario, x.Estado, x.Productos, x.Con_Diferencia, x.Faltante, x.Sobrante, x.Valor_Dif.toFixed(2), x.Revisado_Por, x.Motivo_Rechazo || x.Nota]);
+      } else {
+        const dif = d.diferencias || [];
+        titulo = 'Diferencias de inventario (detalle)';
+        const falt = dif.filter(x => x.Diferencia < 0 && x.Estado !== 'RECHAZADO'), sob = dif.filter(x => x.Diferencia > 0 && x.Estado !== 'RECHAZADO');
+        resumen = [['Líneas con diferencia', String(dif.length)], ['Faltante (unid.)', String(falt.reduce((a, x) => a - x.Diferencia, 0))], ['Sobrante (unid.)', String(sob.reduce((a, x) => a + x.Diferencia, 0))], ['Valor neto', moneda(dif.filter(x => x.Estado !== 'RECHAZADO').reduce((a, x) => a + x.Valor, 0))]];
+        columnas = ['Fecha', 'Conteo', 'Tipo', 'Estado', 'Contó', 'Laboratorio', 'Producto', 'Lote', 'Sistema', 'Físico', 'Diferencia', 'Valor (S/)'];
+        filas = dif.map(x => [x.Fecha, x.Conteo, NOMBRE_TIPO_CONTEO[x.Tipo] || x.Tipo, x.Estado, x.Usuario, x.Laboratorio, x.Producto, x.Lote, x.Sistema, x.Fisico, x.Diferencia, x.Valor.toFixed(2)]);
+      }
+    } else if (tipo === 'ciclo') {
+      const d = await apiPost({ accion: 'conteo_ciclo' });
+      const c = d.ciclo || [];
+      titulo = 'Ciclo de inventario por laboratorio (cada ' + d.dias_ciclo + ' días)';
+      resumen = [['Laboratorios', String(c.length)], ['Nunca contados', String(c.filter(x => x.Estado === 'NUNCA').length)], ['Con conteo vencido', String(c.filter(x => x.Estado === 'VENCIDO').length)], ['Al día', String(c.filter(x => x.Estado === 'AL DIA').length)]];
+      columnas = ['Laboratorio', 'Productos', 'Último conteo', 'Días desde el último', 'Estado', 'Próximo conteo', 'Responsables'];
+      filas = c.map(x => [x.Laboratorio, x.Productos, x.Ultimo_Conteo || '—', x.Dias === null ? '—' : x.Dias, x.Estado, x.Proximo || 'Ya toca', x.Responsables.join(', ') || 'Sin asignar']);
     }
     reporteActual = { titulo, columnas, filas, resumen };
     renderReporte();
@@ -1652,7 +1773,7 @@ function imprimirReportePDF() {
   const resumen = r.resumen.map(x => '<div class="res"><b>' + esc(x[0]) + '</b><br>' + esc(x[1]) + '</div>').join('');
   const cabecera = r.columnas.map(c => '<th>' + esc(c) + '</th>').join('');
   const cuerpo = r.filas.map(f => '<tr>' + f.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('');
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(r.titulo) + '</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#263746}h1{font-size:21px}p{font-size:11px;color:#667}.resumen{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.res{border:1px solid #ddd;padding:10px;min-width:130px;font-size:12px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#edf2f5}@media print{body{padding:0}tr{break-inside:avoid}}</style></head><body><h1>FARMACIA PRO 2.0</h1><h2>' + esc(r.titulo) + '</h2><p>Fecha de emisión: ' + hoyISO() + ' · Usuario: ' + esc(sesion.usuario.nombre) + '</p><div class="resumen">' + resumen + '</div><table><thead><tr>' + cabecera + '</tr></thead><tbody>' + cuerpo + '</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(r.titulo) + '</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#263746}h1{font-size:21px}p{font-size:11px;color:#667}.resumen{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.res{border:1px solid #ddd;padding:10px;min-width:130px;font-size:12px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#edf2f5}@media print{body{padding:0}tr{break-inside:avoid}}</style></head><body><h1>' + esc(nombreNegocio() || 'FARMACIA PRO 2.0') + '</h1><h2>' + esc(r.titulo) + '</h2><p>Fecha de emisión: ' + hoyISO() + ' · Usuario: ' + esc(sesion.usuario.nombre) + '</p><div class="resumen">' + resumen + '</div><table><thead><tr>' + cabecera + '</tr></thead><tbody>' + cuerpo + '</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>');
   w.document.close();
 }
 
@@ -1714,7 +1835,7 @@ function editarTurno(id) {
 // ===== Datos del negocio (Admin) =====
 function abrirConfig() {
   $('cfNombre').value = config.Negocio_Nombre || ''; $('cfRuc').value = config.RUC || ''; $('cfTel').value = config.Telefono || ''; $('cfDir').value = config.Direccion || '';
-  $('cfSerie').value = config.Serie_Boleta || 'B001'; $('cfPie').value = config.Pie_Boleta || ''; $('cfAlerta').value = config.Dias_Alerta_Vencimiento || 90; $('cfCredito').value = config.Dias_Credito || 15;
+  $('cfSerie').value = config.Serie_Boleta || 'B001'; $('cfPie').value = config.Pie_Boleta || ''; $('cfAlerta').value = config.Dias_Alerta_Vencimiento || 90; $('cfCredito').value = config.Dias_Credito || 15; $('cfCiclo').value = config.Dias_Ciclo || 30;
   $('modalConfig').classList.remove('hidden'); $('cfNombre').focus();
 }
 
@@ -1745,6 +1866,112 @@ async function cargarArchivados() {
 }
 function textoResumenArchivo(res) { return Object.keys(res).filter(k => res[k]).map(k => k.replace('_', ' ') + ': ' + res[k]).join(' · ') || 'nada'; }
 
+// ===== Conteo de inventario: diario · cíclico · por laboratorio =====
+const NOMBRE_TIPO_CONTEO = { DIARIO: 'Diario', CICLICO: 'Cíclico', LABORATORIO: 'Por laboratorio' };
+let ctItems = [], ctTipoCargado = '', cicloRows = [], ctPend = [];
+const cajasUnid = (total, u) => u > 1 ? Math.floor(total / u) + ' caj. + ' + (total % u) + ' u.' : String(total);
+function verTabConteo(t) {
+  ['contar', 'pend', 'ciclo'].forEach(x => {
+    $('tabc-' + x).classList.toggle('hidden', x !== t);
+    $('bc-' + x).className = 'px-4 py-2 rounded-lg text-sm font-semibold ' + (x === t ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200') + (x === 'pend' && !esAdmin() ? ' hidden' : '');
+  });
+}
+async function cargarCiclo() {
+  const d = await apiPost({ accion: 'conteo_ciclo' });
+  cicloRows = d.ciclo || [];
+  const prev = $('ctLab').value;
+  $('ctLab').innerHTML = '<option value="">—</option>' + cicloRows.map(c => '<option>' + esc(c.Laboratorio) + '</option>').join('');
+  $('ctLab').value = prev;
+  $('ccInfo').textContent = 'Ciclo: cada ' + d.dias_ciclo + ' días' + (d.sin_laboratorio ? ' · Atención: ' + d.sin_laboratorio + ' producto(s) no tienen laboratorio y no entran al ciclo.' : '');
+  const badge = { NUNCA: 'bg-red-100 text-red-700', VENCIDO: 'bg-amber-100 text-amber-800', 'AL DIA': 'bg-emerald-100 text-emerald-700' };
+  $('ccBody').innerHTML = cicloRows.length ? cicloRows.map(c => '<tr class="border-t"><td class="py-1 pr-2 font-medium">' + esc(c.Laboratorio) + '</td><td class="pr-2 text-right">' + c.Productos + '</td><td class="pr-2">' + esc(c.Ultimo_Conteo || '—') + '</td><td class="pr-2 text-right">' + (c.Dias === null ? '—' : c.Dias) +
+    '</td><td class="pr-2"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ' + badge[c.Estado] + '">' + (c.Estado === 'AL DIA' ? 'AL DÍA' : c.Estado) + '</span></td><td class="pr-2">' + esc(c.Proximo || 'Ya toca') + '</td><td class="pr-2 text-xs">' + esc(c.Responsables.join(', ') || 'Sin asignar') +
+    '</td><td><button data-ctcontar="' + esc(c.Laboratorio) + '" class="text-xs text-emerald-700 font-semibold hover:underline">Contar</button></td></tr>').join('') : '<tr><td colspan="8" class="py-3 text-center text-slate-400">No hay laboratorios para contar.</td></tr>';
+}
+function ajustarTipoConteo() {
+  const tipo = $('ctTipo').value;
+  $('ctRxWrap').classList.toggle('hidden', tipo !== 'DIARIO');
+  $('ctLab').options[0].textContent = tipo === 'DIARIO' ? 'Todos mis laboratorios' : '— selecciona —';
+  if (tipo === 'CICLICO' && !$('ctLab').value && cicloRows.length) $('ctLab').value = (cicloRows.find(c => c.Estado !== 'AL DIA') || cicloRows[0]).Laboratorio;
+}
+async function abrirConteo(tab, tipo, lab) {
+  $('modalConteo').classList.remove('hidden');
+  $('bc-pend').classList.toggle('hidden', !esAdmin());
+  $('ctInfo').textContent = ''; $('ctBody').innerHTML = ''; $('ctHead').innerHTML = ''; ctItems = []; $('btnCtGuardar').disabled = true; $('cpDetalle').classList.add('hidden');
+  $('ctAyuda').textContent = esAdmin() ? 'Como administrador, el conteo se aplica de inmediato y queda en el Kardex.' : 'Cuentas a ciegas (no ves el stock del sistema). Tu conteo se envía al administrador para su aprobación.';
+  try { await cargarCiclo(); }
+  catch (err) { verTabConteo('contar'); $('btnCtCargar').disabled = true; $('ctInfo').innerHTML = '<span class="text-red-600 font-semibold">' + esc(err.message) + '</span>'; return; }
+  $('btnCtCargar').disabled = false;
+  if (tipo) $('ctTipo').value = tipo;
+  ajustarTipoConteo(); if (lab) $('ctLab').value = lab;
+  verTabConteo(tab || 'contar');
+  if (esAdmin()) cargarPendientesConteo();
+}
+async function cargarListaConteo() {
+  const tipo = $('ctTipo').value;
+  try {
+    const d = await apiPost({ accion: 'conteo_preparar', tipo, laboratorio: $('ctLab').value, incluir_receta: $('ctRx').checked });
+    ctItems = d.items || []; ctTipoCargado = tipo; renderConteo(d);
+  } catch (err) { toast(err.message, false); }
+}
+function renderConteo(d) {
+  const admin = esAdmin();
+  $('ctInfo').textContent = ctItems.length ? ctItems.length + ' producto(s) a contar' + (d.ciego ? ' · conteo a ciegas' : '') + '. Escribe lo que ves en el estante: cajas completas y unidades sueltas. Deja en blanco lo que no cuentes.' : 'No hay productos para contar con ese criterio.';
+  $('ctHead').innerHTML = '<tr><th class="py-1 pr-2">Producto</th><th class="pr-2">Laboratorio</th><th class="pr-2">Ubic.</th>' + (admin ? '<th class="pr-2 text-right">Sistema</th>' : '') + '<th class="pr-2">Cajas</th><th class="pr-2">Sueltas</th>' + (admin ? '<th class="text-right">Diferencia</th>' : '') + '</tr>';
+  $('ctBody').innerHTML = ctItems.map((it, i) => '<tr class="border-t"><td class="py-1 pr-2">' + esc(it.Producto) + ' <span class="text-xs text-slate-400">' + esc(it.Concentracion) + '</span>' + (it.Receta === 'SI' ? ' <span class="text-[10px] font-bold text-red-600">RX</span>' : '') +
+    (it.Contado_Hoy ? ' <span class="text-[10px] font-bold text-emerald-700">CONTADO HOY</span>' : '') + (it.Lote ? '<div class="text-xs text-slate-400">Lote ' + esc(it.Lote) + '</div>' : '') + '</td><td class="pr-2">' + esc(it.Laboratorio) + '</td><td class="pr-2">' + esc(it.Ubicacion || '—') + '</td>' +
+    (admin ? '<td class="pr-2 text-right">' + esc(cajasUnid(it.Sistema, it.Unid_Caja)) + '</td>' : '') +
+    '<td class="pr-2">' + (it.Unid_Caja > 1 ? '<input type="number" min="0" step="1" data-ctc="' + i + '" class="inp !py-1 w-20">' : '<span class="text-slate-300">—</span>') + '</td><td class="pr-2"><input type="number" min="0" step="1" data-cts="' + i + '" class="inp !py-1 w-20"></td>' +
+    (admin ? '<td class="text-right font-semibold" data-ctd="' + i + '">—</td>' : '') + '</tr>').join('');
+  $('btnCtGuardar').disabled = !ctItems.length;
+}
+function fisicoConteo(i) {
+  const it = ctItems[i], c = document.querySelector('[data-ctc="' + i + '"]'), s = document.querySelector('[data-cts="' + i + '"]');
+  const cv = c ? c.value : '', sv = s ? s.value : '';
+  if (cv === '' && sv === '') return null;
+  return (Number(cv) || 0) * it.Unid_Caja + (Number(sv) || 0);
+}
+function actualizarDifConteo(i) {
+  if (!esAdmin()) return;
+  const f = fisicoConteo(i), td = document.querySelector('[data-ctd="' + i + '"]'); if (!td) return;
+  if (f === null) { td.textContent = '—'; td.className = 'text-right font-semibold'; return; }
+  const dif = f - ctItems[i].Sistema;
+  td.textContent = (dif > 0 ? '+' : '') + dif; td.className = 'text-right font-semibold ' + (dif < 0 ? 'text-red-600' : dif > 0 ? 'text-blue-600' : 'text-emerald-600');
+}
+async function guardarConteoWeb() {
+  const items = []; ctItems.forEach((it, i) => { const f = fisicoConteo(i); if (f !== null) items.push({ id: it.ID, fisico: f }); });
+  if (!items.length) return toast('Ingresa al menos un conteo', false);
+  const admin = esAdmin();
+  if (!confirm(admin ? 'Se ajustará el stock de los productos con diferencia y quedará registrado en el Kardex.\n\n¿Aplicar el conteo de ' + items.length + ' producto(s)?' : '¿Enviar el conteo de ' + items.length + ' producto(s) al administrador para su aprobación?')) return;
+  const b = $('btnCtGuardar'); b.disabled = true;
+  try {
+    const d = await apiPost({ accion: 'conteo_guardar', tipo: ctTipoCargado, laboratorio: $('ctLab').value, items, nota: $('ctNota').value });
+    toast(admin ? '✅ Conteo aplicado' + (d.con_diferencia ? ': ' + d.con_diferencia + ' producto(s) con diferencia (faltan ' + d.faltante + ' · sobran ' + d.sobrante + ' unid.)' : ': sin diferencias') : '✅ Conteo enviado para aprobación');
+    ctItems = []; $('ctBody').innerHTML = ''; $('ctHead').innerHTML = ''; $('ctInfo').textContent = ''; $('ctNota').value = '';
+    if (admin) await cargarProductos();
+    await cargarCiclo(); if (admin) cargarPendientesConteo();
+  } catch (err) { toast(err.message, false); b.disabled = false; }
+}
+async function cargarPendientesConteo() {
+  try {
+    const d = await apiPost({ accion: 'conteo_listar', estado: 'PENDIENTE', desde: '2000-01-01', hasta: '2100-01-01' });
+    ctPend = d.conteos || [];
+    $('bc-pend').textContent = 'Pendientes de aprobación' + (ctPend.length ? ' (' + ctPend.length + ')' : '');
+    $('cpBody').innerHTML = ctPend.length ? ctPend.map(c => '<tr class="border-t"><td class="py-1 pr-2 whitespace-nowrap">' + esc(c.Fecha) + '</td><td class="pr-2">' + esc(NOMBRE_TIPO_CONTEO[c.Tipo] || c.Tipo) + '</td><td class="pr-2">' + esc(c.Laboratorio) + '</td><td class="pr-2">' + esc(c.Usuario) +
+      '</td><td class="pr-2 text-right">' + c.Productos + '</td><td class="pr-2 text-right">' + c.Con_Diferencia + '</td><td class="pr-2 text-right">−' + c.Faltante + ' / +' + c.Sobrante + '</td><td class="pr-2 text-right">' + moneda(c.Valor_Dif) +
+      '</td><td><button data-cprev="' + esc(c.ID) + '" class="text-xs text-blue-600 font-semibold hover:underline">Revisar</button></td></tr>').join('') : '<tr><td colspan="9" class="py-3 text-center text-slate-400">No hay conteos pendientes.</td></tr>';
+  } catch (err) { toast(err.message, false); }
+}
+async function revisarConteo(id) {
+  try {
+    const c = ctPend.find(x => x.ID === id), d = await apiPost({ accion: 'conteo_listar', id_conteo: id }), box = $('cpDetalle');
+    box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b>' + esc(id) + ' · ' + esc(c ? c.Laboratorio : '') + ' · contó ' + esc(c ? c.Usuario : '') + '</b><div class="flex gap-2"><button data-cpap="' + esc(id) + '" class="btn px-3 py-1 text-sm">✔ Aprobar y ajustar stock</button><button data-cprech="' + esc(id) + '" class="border rounded-lg px-3 py-1 text-sm text-red-600 hover:bg-red-50">Rechazar</button></div></div>' +
+      (c && c.Nota ? '<p class="text-xs text-slate-500 mb-2">Nota: ' + esc(c.Nota) + '</p>' : '') + '<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-slate-500"><tr><th class="py-1 pr-2">Producto</th><th class="pr-2">Lote</th><th class="pr-2 text-right">Sistema</th><th class="pr-2 text-right">Contado</th><th class="text-right">Diferencia</th></tr></thead><tbody>' +
+      d.lineas.map(l => '<tr class="border-t ' + (l.Diferencia ? '' : 'text-slate-400') + '"><td class="py-1 pr-2">' + esc(l.Producto) + '</td><td class="pr-2">' + esc(l.Lote || '—') + '</td><td class="pr-2 text-right">' + l.Sistema + '</td><td class="pr-2 text-right">' + l.Fisico + '</td><td class="text-right font-semibold ' + (l.Diferencia < 0 ? 'text-red-600' : l.Diferencia > 0 ? 'text-blue-600' : '') + '">' + (l.Diferencia > 0 ? '+' : '') + l.Diferencia + '</td></tr>').join('') + '</tbody></table></div>';
+    box.classList.remove('hidden');
+  } catch (err) { toast(err.message, false); }
+}
+
 // ===== Eventos =====
 $('btnReportes').addEventListener('click', abrirReportes);
 $('btnCerrarReportes').addEventListener('click', () => $('modalReportes').classList.add('hidden'));
@@ -1755,9 +1982,9 @@ $('btnPdfReporte').addEventListener('click', imprimirReportePDF);
 
 $('btnClientes').addEventListener('click', abrirClientes);
 $('btnCerrarClientes').addEventListener('click', () => $('modalClientes').classList.add('hidden'));
-$('formCliente').addEventListener('submit', guardarClienteWeb);
+$('formCliente').addEventListener('submit', guardarClienteWeb); $('btnClCancelar').addEventListener('click', cancelarEdicionCliente);
 $('clBuscar').addEventListener('input', renderClientes);
-$('clBody').addEventListener('click', e => { const b=e.target.closest('[data-cliente]'); if (!b) return; const c=clientes.find(x=>String(x.Documento)===b.dataset.cliente); if (c) usarCliente(c); });
+$('clBody').addEventListener('click', e => { const ed=e.target.closest('[data-cleditar]'); if (ed) { editarClienteForm(ed.dataset.cleditar); return; } const b=e.target.closest('[data-cliente]'); if (!b) return; const c=clientes.find(x=>String(x.Documento)===b.dataset.cliente); if (c) usarCliente(c); });
 $('btnElegirCliente').addEventListener('click', async () => {
   const q=norm($('cBuscar').value.trim());
   if (!clientes.length) { try { const d=await apiPost({accion:'listar_clientes'}); clientes=d.clientes||[]; } catch(err) { return toast(err.message,false); } }
@@ -1883,12 +2110,12 @@ $('formConfig').addEventListener('submit', async e => {
   e.preventDefault();
   const b = $('btnGuardarConfig'); b.disabled = true;
   const datos = { Negocio_Nombre: $('cfNombre').value, RUC: $('cfRuc').value, Telefono: $('cfTel').value, Direccion: $('cfDir').value, Serie_Boleta: $('cfSerie').value, Pie_Boleta: $('cfPie').value,
-    Dias_Alerta_Vencimiento: $('cfAlerta').value, Dias_Credito: $('cfCredito').value };
+    Dias_Alerta_Vencimiento: $('cfAlerta').value, Dias_Credito: $('cfCredito').value, Dias_Ciclo: $('cfCiclo').value };
   try {
     await apiPost({ accion: 'guardar_config', datos });
     config = Object.assign(config, datos, { Serie_Boleta: String(datos.Serie_Boleta).trim().toUpperCase() });
     DIAS_POR_VENCER = Number(config.Dias_Alerta_Vencimiento) || 90;
-    renderTodo(); $('modalConfig').classList.add('hidden'); toast('✅ Datos del negocio guardados');
+    aplicarMarca(); renderTodo(); $('modalConfig').classList.add('hidden'); toast('✅ Datos del negocio guardados');
   } catch (err) { toast(err.message, false); }
   finally { b.disabled = false; }
 });
@@ -1931,11 +2158,31 @@ $('btnArchRun').addEventListener('click', async () => {
   } catch (err) { toast(err.message, false); $('arResultado').textContent = err.message; }
   finally { b.textContent = 'Archivar ahora'; }
 });
-$('uRol').addEventListener('change', () => $('uLabsBox').classList.toggle('hidden', $('uRol').value === 'Admin'));
+$('uRol').addEventListener('change', () => { const a = $('uRol').value === 'Admin'; $('uLabsBox').classList.toggle('hidden', a); $('uLabsInvBox').classList.toggle('hidden', a); });
 $('cLab').addEventListener('change', renderCuadre);
 $('fArchivo').addEventListener('change', cargarKardex);
 $('vArchivo').addEventListener('change', cargarVentas);
-$('rTipo').addEventListener('change', () => $('rParamsRepo').classList.toggle('hidden', $('rTipo').value !== 'reposicion'));
+$('rTipo').addEventListener('change', () => { const t = $('rTipo').value; $('rParamsRepo').classList.toggle('hidden', t !== 'reposicion'); $('rParamsInv').classList.toggle('hidden', t !== 'inv_diario'); $('rParamsConteo').classList.toggle('hidden', t !== 'conteos' && t !== 'conteos_dif'); });
+
+// ---- Eventos: conteo de inventario ----
+$('btnConteo').addEventListener('click', () => abrirConteo('contar'));
+$('btnCerrarConteo').addEventListener('click', () => $('modalConteo').classList.add('hidden'));
+$('bc-contar').addEventListener('click', () => verTabConteo('contar'));
+$('bc-pend').addEventListener('click', () => { verTabConteo('pend'); cargarPendientesConteo(); });
+$('bc-ciclo').addEventListener('click', () => verTabConteo('ciclo'));
+$('ctTipo').addEventListener('change', ajustarTipoConteo);
+$('btnCtCargar').addEventListener('click', cargarListaConteo);
+$('btnCtGuardar').addEventListener('click', guardarConteoWeb);
+$('ctBody').addEventListener('input', e => { const el = e.target.closest('[data-ctc],[data-cts]'); if (el) actualizarDifConteo(Number(el.dataset.ctc !== undefined ? el.dataset.ctc : el.dataset.cts)); });
+$('ccBody').addEventListener('click', e => { const b = e.target.closest('[data-ctcontar]'); if (!b) return; $('ctTipo').value = 'CICLICO'; ajustarTipoConteo(); $('ctLab').value = b.dataset.ctcontar; verTabConteo('contar'); cargarListaConteo(); });
+$('cpBody').addEventListener('click', e => { const b = e.target.closest('[data-cprev]'); if (b) revisarConteo(b.dataset.cprev); });
+$('cpDetalle').addEventListener('click', async e => {
+  const ap = e.target.closest('[data-cpap]'), rc = e.target.closest('[data-cprech]');
+  try {
+    if (ap) { if (!confirm('Se ajustará el stock según este conteo y quedará en el Kardex. ¿Aprobar?')) return; const d = await apiPost({ accion: 'conteo_aprobar', id: ap.dataset.cpap }); toast('✅ Conteo aprobado: ' + d.ajustados + ' producto(s) ajustado(s)'); $('cpDetalle').classList.add('hidden'); await cargarProductos(); cargarPendientesConteo(); cargarCiclo(); }
+    if (rc) { const motivo = prompt('Motivo del rechazo (obligatorio):'); if (!motivo) return; await apiPost({ accion: 'conteo_rechazar', id: rc.dataset.cprech, motivo }); toast('Conteo rechazado'); $('cpDetalle').classList.add('hidden'); cargarPendientesConteo(); cargarCiclo(); }
+  } catch (err) { toast(err.message, false); }
+});
 
 // ===== Inicio =====
 renderTotales();
