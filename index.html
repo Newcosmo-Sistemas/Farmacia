@@ -23,6 +23,8 @@ if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){if(k.in
 .login-mode{display:block;margin:2px auto 0;background:none;border:0;color:#078b68;font-size:12px;font-weight:700;cursor:pointer;padding:4px 8px;border-radius:8px}
 .login-mode:hover{background:#078b6812}
 #saHost{position:fixed;inset:0;z-index:60;overflow:auto;background:#f4f7f8}
+.welcome-actions{position:relative;z-index:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dashboard-welcome .logout-btn{margin-left:0;background:#ffffff1c;color:#fff;border:1px solid #ffffff55}.dashboard-welcome .logout-btn:hover{background:#ffffff33}
+.pos-search{position:sticky;top:0;z-index:6;background:#f3f7f9;padding:2px 0 14px;margin:-4px 0 4px}.pos-search .search-wrap{width:100%;max-width:none;min-width:0;height:46px;background:#fff;box-shadow:0 3px 12px #123b4b12}.pos-search .search-wrap input{font-size:14px}
 </style>
 
 <style>
@@ -187,22 +189,14 @@ body{background:#f3f7f9;color:var(--ink)}
     </aside>
 
     <div class="workspace">
-      <header class="topbar">
-        <div class="topbar-title"><span id="topEyebrow" class="eyebrow">FARMACIA PRO 2.0 / OPERACIONES</span><h1>Punto de venta</h1></div>
-        <div class="topbar-actions">
-          <label class="search-wrap"><span>⌕</span><input id="buscador" type="search" autocomplete="off" placeholder="Buscar producto, principio activo o código..."></label>
-          <button id="btnRecargar" class="icon-action" title="Actualizar" aria-label="Actualizar">↻</button>
-          <div class="top-user"><div class="avatar">A</div><div><strong id="infoUsuario">Administrador</strong><small>Sesión activa</small></div></div>
-          <button id="btnSalir" class="logout-btn">Salir</button>
-        </div>
-      </header>
 
       <main class="dashboard-content">
         <div id="avisoVersion" class="hidden mb-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800"></div>
         <section class="dashboard-welcome">
           <div><span class="welcome-kicker">PANEL DE CONTROL</span><h2>Bienvenido a <span id="welcomeNombre">FARMACIA PRO 2.0</span></h2><p>Administra tus ventas, inventario y operaciones desde un solo lugar.</p></div>
-          <div class="welcome-status"><i></i> Sistema operativo</div>
+          <div class="welcome-actions"><div class="welcome-status"><i></i> Sistema operativo</div><button id="btnSalir" class="logout-btn" type="button">Salir</button></div>
         </section>
+        <div class="pos-search"><label class="search-wrap"><span>⌕</span><input id="buscador" type="search" autocomplete="off" placeholder="Buscar producto, principio activo o código..."></label></div>
         <div class="pos-layout">
           <section class="catalog-panel">
             <div class="section-heading"><div><h3>Catálogo de productos</h3><p>Selecciona un producto para agregarlo al carrito.</p></div><span id="estado" class="catalog-count">Cargando productos...</span></div>
@@ -735,7 +729,6 @@ function mostrarApp() {
   $('login').classList.add('hidden');
   $('app').classList.remove('hidden');
   config = Object.assign({}, CONFIG_INICIAL); aplicarMarca();
-  $('infoUsuario').textContent = sesion.usuario.nombre + ' · ' + sesion.usuario.rol + ' · ' + (sesion.usuario.empresa || 'FARMACIA PRO 2.0');
   if ($('sideUserName')) $('sideUserName').textContent = sesion.usuario.nombre;
   if ($('sideUserRole')) $('sideUserRole').textContent = sesion.usuario.rol;
   document.querySelectorAll('.solo-admin').forEach(el => el.classList.toggle('hidden', !esAdmin()));
@@ -771,7 +764,6 @@ function aplicarMarca() {
   document.title = (n || 'FARMACIA PRO 2.0') + ' | Sistema de gestión';
   const bn = $('brandName'); bn.innerHTML = n ? esc(n) : 'FARMACIA <span>PRO 2.0</span>'; bn.title = n; bn.style.fontSize = n.length > 26 ? '13px' : n.length > 17 ? '15px' : '';
   $('brandCaption').textContent = n ? 'Sistema de gestión' : 'Sistema de gestión farmacéutica';
-  $('topEyebrow').textContent = (n || 'FARMACIA PRO 2.0').toUpperCase() + ' / OPERACIONES';
   $('welcomeNombre').textContent = n || 'FARMACIA PRO 2.0';
 }
 const VERSION_API_REQUERIDA = 9;
@@ -2143,7 +2135,6 @@ $('carrito').addEventListener('click', e => {
 ['dTipo', 'dValor', 'metodoPago', 'recibido', 'crInicial', 'crDias'].forEach(id => $(id).addEventListener('input', renderTotales));
 $('btnCobrar').addEventListener('click', cobrar);
 $('btnVaciar').addEventListener('click', () => { carrito = {}; renderProductos(); renderCarrito(); });
-$('btnRecargar').addEventListener('click', cargarProductos);
 
 // ---- Eventos de los módulos nuevos ----
 $('btnAlertas').addEventListener('click', abrirAlertas);
