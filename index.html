@@ -174,8 +174,15 @@ body{background:#f3f7f9;color:var(--ink)}
         <button id="btnInventario" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">▣</span> Inventario / Kardex</button>
         <button id="btnAlertas" class="nav-link" type="button"><span class="nav-ico">◷</span> Alertas de vencimiento <span id="badgeAlertas" class="hidden ml-auto text-[10px] font-bold bg-red-500 text-white rounded-full px-2 py-0.5">0</span></button>
         <button id="btnConteo" class="nav-link" type="button"><span class="nav-ico">☑</span> Conteo de inventario</button>
+        <button id="btnCompras" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">⛟</span> Compras y proveedores</button>
         <div class="nav-section">INFORMES</div>
         <button id="btnReportes" class="nav-link" type="button"><span class="nav-ico">▤</span> Reportes</button>
+        <div class="nav-section">CUMPLIMIENTO</div>
+        <button id="btnReclamos" class="nav-link" type="button"><span class="nav-ico">✎</span> Libro de reclamaciones</button>
+        <button id="btnLibroCtl" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">☰</span> Libro de controlados</button>
+        <button id="btnBalCtl" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">⚖</span> Balance de controlados</button>
+        <button id="btnRecRet" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">℞</span> Recetas retenidas</button>
+        <button id="btnAuditoria" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">⌕</span> Auditoría</button>
         <div class="nav-section">CONFIGURACIÓN</div>
         <button id="btnUsuarios" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">♧</span> Usuarios</button>
         <button id="btnTurnos" class="nav-link solo-admin hidden" type="button"><span class="nav-ico">◴</span> Turnos de venta</button>
@@ -274,6 +281,8 @@ body{background:#f3f7f9;color:var(--ink)}
     </div>
 
     <label class="flex items-center gap-2 text-sm font-medium"><input id="pReceta" type="checkbox" class="w-4 h-4"> Requiere receta médica</label>
+    <label class="lbl">Producto controlado (estupefacientes / psicotrópicos)<select id="pControl" class="inp mt-1"><option value="">No es controlado</option><option value="IIA">IIA · Estupefaciente (receta especial retenida)</option><option value="IIIA">IIIA · Psicotrópico (receta especial retenida)</option><option value="IIIB">IIIB · Psicotrópico (receta especial retenida)</option><option value="IIIC">IIIC · Psicotrópico (receta especial retenida)</option><option value="IVB">IVB · Receta con control interno (no se retiene)</option></select></label>
+    <p class="text-xs text-slate-500">Un producto controlado exige receta, entra al libro de control y, en las listas IIA, IIIA, IIIB y IIIC, pide los datos de la receta especial al vender. Confirma la lista de cada medicamento con tu químico farmacéutico (DS 023-2001-SA / DIGEMID).</p>
 
     <div class="flex gap-2 pt-2">
       <button type="button" id="btnCancelar" class="flex-1 border rounded-lg py-2 hover:bg-slate-50">Cancelar</button>
@@ -450,10 +459,27 @@ body{background:#f3f7f9;color:var(--ink)}
           <option value="conteos">Conteos de inventario realizados (diario / cíclico)</option>
           <option value="conteos_dif">Diferencias de inventario (detalle)</option>
           <option value="ciclo">Ciclo de inventario por laboratorio</option>
+          <option value="libro_control">Libro de control de productos controlados</option>
+          <option value="balance_control">Balance de productos controlados (periodo / trimestre)</option>
+          <option value="recetas_ret">Recetas retenidas (estupefacientes y psicotrópicos)</option>
+          <option value="auditoria">Auditoría (bitácora de operaciones)</option>
+          <option value="compras">Compras a proveedores</option>
+          <option value="cxp">Cuentas por pagar a proveedores</option>
+          <option value="reclamos">Libro de reclamaciones (registro)</option>
         </select>
       </label>
       <label class="lbl">Desde<input id="rDesde" type="date" class="inp mt-1"></label>
       <label class="lbl">Hasta<input id="rHasta" type="date" class="inp mt-1"></label>
+    </div>
+    <div id="rParamsCtl" class="hidden grid sm:grid-cols-3 gap-3 mb-4 rounded-lg border border-purple-200 bg-purple-50 p-3">
+      <label class="lbl">Lista de control<select id="rlLista" class="inp mt-1"><option value="">Todas</option><option>IIA</option><option>IIIA</option><option>IIIB</option><option>IIIC</option><option>IVB</option></select></label>
+      <label class="lbl">Periodo rápido<select id="rlPeriodo" class="inp mt-1"><option value="">— elegir —</option><option value="mes">Este mes</option><option value="trim">Trimestre actual</option><option value="trimant">Trimestre anterior</option><option value="anio">Este año</option></select></label>
+      <p class="text-xs text-purple-900 sm:col-span-3">Sirve de base para el libro y el balance oficiales: transcribe o adjunta según el formato que te exija DIGEMID / tu Dirección Regional de Salud. El libro oficial debe estar visado.</p>
+    </div>
+    <div id="rParamsAud" class="hidden grid sm:grid-cols-3 gap-3 mb-4 rounded-lg border border-slate-300 bg-slate-50 p-3">
+      <label class="lbl">Usuario<select id="raUsuario" class="inp mt-1"><option value="">Todos</option></select></label>
+      <label class="lbl">Entidad<select id="raEntidad" class="inp mt-1"><option value="">Todas</option><option>Producto</option><option>Inventario</option><option>Venta</option><option>Usuario</option><option>Caja</option><option>Crédito</option><option>Compras</option><option>Reclamos</option><option>Cliente</option><option>Configuración</option><option>Respaldo</option><option>Archivo</option><option>Turno</option></select></label>
+      <label class="lbl">Buscar texto<input id="raTexto" class="inp mt-1" placeholder="Ej. precio, boleta, usuario…"></label>
     </div>
     <div id="rParamsInv" class="hidden grid sm:grid-cols-3 gap-3 mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
       <p class="sm:col-span-3 text-xs text-emerald-800">La fecha del inventario diario es la indicada en «Desde».</p>
@@ -560,6 +586,10 @@ body{background:#f3f7f9;color:var(--ink)}
       <label class="lbl">Días de alerta de vencimiento<input id="cfAlerta" type="number" min="30" max="365" class="inp mt-1"></label>
       <label class="lbl">Días de crédito por defecto<input id="cfCredito" type="number" min="1" max="365" class="inp mt-1"></label>
       <label class="lbl">Ciclo de inventario (días por laboratorio)<input id="cfCiclo" type="number" min="7" max="365" class="inp mt-1"></label>
+      <label class="lbl">Químico Farmacéutico responsable<input id="cfQF" maxlength="80" class="inp mt-1" placeholder="Nombre completo"></label>
+      <label class="lbl">N.º CQFP<input id="cfCQFP" maxlength="20" class="inp mt-1"></label>
+      <label class="lbl">Vigencia de la receta especial (días útiles)<input id="cfVigencia" type="number" min="0" max="30" class="inp mt-1" title="0 = no validar"></label>
+      <label class="lbl sm:col-span-2">Feriados no laborables (para el plazo de reclamos y la vigencia de recetas)<input id="cfFeriados" class="inp mt-1" placeholder="Fechas AAAA-MM-DD separadas por coma, ej. 2026-12-08, 2026-12-25"></label>
     </div>
     <p class="text-xs text-slate-500">La boleta interna tiene numeración propia del sistema (serie + correlativo). No es un comprobante electrónico de SUNAT ni reemplaza a uno.</p>
     <div class="flex gap-2"><button type="button" id="btnCancelarConfig" class="flex-1 border rounded-lg py-2 hover:bg-slate-50">Cancelar</button><button type="submit" id="btnGuardarConfig" class="btn flex-1 py-2">Guardar</button></div>
@@ -659,6 +689,104 @@ body{background:#f3f7f9;color:var(--ink)}
   </div>
 </div>
 
+<!-- ===== Libro de Reclamaciones VIRTUAL (público: se abre con ?libro=CODIGO) ===== -->
+<div id="libroPublico" class="hidden min-h-screen bg-slate-100 p-3 sm:p-8">
+  <div class="mx-auto max-w-2xl bg-white rounded-2xl shadow p-5 sm:p-8">
+    <div class="text-xs font-bold tracking-widest text-emerald-700">LIBRO DE RECLAMACIONES</div>
+    <h1 id="lpNegocio" class="text-2xl font-bold text-slate-800">Cargando…</h1>
+    <p id="lpDatos" class="text-sm text-slate-500 mb-4"></p>
+    <div id="lpError" class="hidden rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800 mb-3"></div>
+    <div id="lpForm" class="hidden">
+      <p class="text-sm text-slate-600 mb-3">Completa este formulario para registrar un <b>reclamo</b> (disconformidad con un producto o servicio) o una <b>queja</b> (malestar por la atención). Recibirás una constancia con tu número de registro.</p>
+      <div id="lpFormBox"></div>
+      <button id="btnLpEnviar" type="button" class="btn w-full py-3 mt-4">Enviar reclamo</button>
+    </div>
+    <div id="lpOk" class="hidden"></div>
+  </div>
+</div>
+
+<!-- ===== Modal Libro de Reclamaciones (personal) ===== -->
+<div id="modalReclamos" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-5xl p-5 max-h-[95vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-3"><div><h2 class="text-lg font-bold">✎ Libro de Reclamaciones</h2><p class="text-xs text-slate-500">Plazo de respuesta: 15 días hábiles desde el registro.</p></div><button id="btnCerrarReclamos" class="text-slate-500 hover:text-slate-800 text-xl">✕</button></div>
+    <div id="rcAdminBar" class="hidden rounded-lg border bg-slate-50 p-3 mb-3 text-sm space-y-2">
+      <div class="flex flex-wrap items-center gap-2"><b>Enlace público del libro virtual:</b> <input id="rcLink" readonly class="inp !w-auto flex-1 min-w-[16rem] !py-1 text-xs"><button id="btnRcCopiar" type="button" class="border rounded-lg px-3 py-1 text-xs font-semibold hover:bg-white">Copiar</button></div>
+      <p class="text-xs text-slate-500">Colócalo en tu local (cartel o código QR), en tu web y en tus redes. El libro virtual debe estar visible y activo.</p>
+      <div id="rcResumen" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+    </div>
+    <div class="flex flex-wrap gap-2 mb-4"><button id="bq-reg" type="button">Registrar en tienda</button><button id="bq-lista" type="button" class="hidden">Reclamos recibidos</button></div>
+    <div id="tabq-reg">
+      <p class="text-xs text-slate-500 mb-2">Para el cliente que pide registrar su reclamo o queja en el local. Al guardar se imprime la hoja: entrega una copia al cliente.</p>
+      <div id="rcFormBox"></div>
+      <button id="btnRcGuardar" type="button" class="btn px-5 py-2 mt-3">Registrar e imprimir hoja</button>
+    </div>
+    <div id="tabq-lista" class="hidden">
+      <div class="flex flex-wrap gap-2 mb-3"><select id="rcFiltro" class="inp !w-auto"><option value="PENDIENTE">Pendientes</option><option value="RESPONDIDO">Respondidos</option><option value="">Todos</option></select></div>
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-slate-500"><tr><th class="py-1 pr-2">N.º</th><th class="pr-2">Fecha</th><th class="pr-2">Tipo</th><th class="pr-2">Consumidor</th><th class="pr-2">Bien</th><th class="pr-2">Plazo</th><th class="pr-2">Estado</th><th></th></tr></thead><tbody id="rcBody"></tbody></table></div>
+      <div id="rcDetalle" class="hidden mt-4 rounded-lg border p-4 text-sm space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal Compras y proveedores (Admin) ===== -->
+<div id="modalCompras" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-6xl p-5 max-h-[95vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-3"><div><h2 class="text-lg font-bold">⛟ Compras y proveedores</h2><p class="text-xs text-slate-500">Al registrar una compra se suma al stock, se guarda el lote, el vencimiento y el costo, y queda en el Kardex.</p></div><button id="btnCerrarCompras" class="text-slate-500 hover:text-slate-800 text-xl">✕</button></div>
+    <div class="flex flex-wrap gap-2 mb-4"><button id="bp-nueva" type="button">Nueva compra</button><button id="bp-lista" type="button">Compras y pagos</button><button id="bp-prov" type="button">Proveedores</button></div>
+
+    <div id="tabp-nueva">
+      <div class="grid sm:grid-cols-4 gap-2 mb-3">
+        <label class="lbl">Proveedor *<select id="cpProv" class="inp mt-1"></select></label>
+        <label class="lbl">Documento<select id="cpDocTipo" class="inp mt-1"><option value="FACTURA">Factura</option><option value="BOLETA">Boleta</option><option value="GUIA">Guía de remisión</option><option value="OTRO">Otro</option></select></label>
+        <label class="lbl">N.º de documento<input id="cpDocNum" maxlength="30" class="inp mt-1" placeholder="F001-000123"></label>
+        <label class="lbl">Condición de pago<select id="cpCond" class="inp mt-1"><option value="CONTADO">Contado</option><option value="CREDITO">Crédito</option></select></label>
+        <label id="cpDiasWrap" class="lbl hidden">Días de crédito<input id="cpDias" type="number" min="1" max="365" class="inp mt-1"></label>
+        <label class="lbl sm:col-span-3">Observación<input id="cpObs" maxlength="150" class="inp mt-1"></label>
+      </div>
+      <div class="flex gap-2 items-end mb-2"><label class="lbl flex-1">Agregar producto<input id="cpBuscar" list="cpDatalist" class="inp mt-1" placeholder="Escribe el nombre y elige de la lista"></label><datalist id="cpDatalist"></datalist><button id="btnCpAgregar" type="button" class="btn py-2">Agregar</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-slate-500"><tr><th class="py-1 pr-2">Producto</th><th class="pr-2">Cajas</th><th class="pr-2">Sueltas</th><th class="pr-2">Lote *</th><th class="pr-2">Vence *</th><th class="pr-2">Costo por caja *</th><th class="pr-2 text-right">Subtotal</th><th></th></tr></thead><tbody id="cpLineas"></tbody></table></div>
+      <div class="flex flex-wrap justify-between items-center gap-2 mt-3"><div id="cpAviso" class="text-xs text-purple-800"></div><div class="text-lg">Total: <b id="cpTotal">S/ 0.00</b></div></div>
+      <button id="btnCpRegistrar" type="button" class="btn px-5 py-2 mt-2">Registrar compra</button>
+    </div>
+
+    <div id="tabp-lista" class="hidden">
+      <div class="grid sm:grid-cols-5 gap-2 mb-3">
+        <label class="lbl">Desde<input id="cpFDesde" type="date" class="inp mt-1"></label><label class="lbl">Hasta<input id="cpFHasta" type="date" class="inp mt-1"></label>
+        <label class="lbl">Pago<select id="cpFEstado" class="inp mt-1"><option value="">Todas</option><option value="PENDIENTE">Por pagar</option><option value="PAGADA">Pagadas</option></select></label>
+        <label class="lbl">Proveedor<select id="cpFProv" class="inp mt-1"></select></label>
+        <button id="btnCpFiltrar" type="button" class="btn py-2 self-end">Buscar</button>
+      </div>
+      <div id="cpResumen" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3"></div>
+      <form id="formPagoProv" class="hidden rounded-lg border border-emerald-300 bg-emerald-50 p-3 mb-3 space-y-2">
+        <div id="ppInfo" class="text-sm font-semibold"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+          <label class="lbl">Monto (S/)<input id="ppMonto" type="number" min="0.01" step="0.01" required class="inp mt-1"></label>
+          <label class="lbl">Método<select id="ppMetodo" class="inp mt-1"><option>Transferencia</option><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Cheque</option><option>Otro</option></select></label>
+          <label class="lbl sm:col-span-1">Nota<input id="ppNota" maxlength="100" class="inp mt-1"></label>
+          <button class="btn py-2" type="submit">Registrar pago</button><button type="button" id="btnPpCancelar" class="border rounded-lg py-2 hover:bg-white">Cancelar</button>
+        </div>
+      </form>
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-slate-500"><tr><th class="py-1 pr-2">Fecha</th><th class="pr-2">Proveedor</th><th class="pr-2">Documento</th><th class="pr-2">Pago</th><th class="pr-2">Vence</th><th class="pr-2 text-right">Total</th><th class="pr-2 text-right">Saldo</th><th></th></tr></thead><tbody id="cmBody"></tbody></table></div>
+    </div>
+
+    <div id="tabp-prov" class="hidden">
+      <div class="overflow-x-auto mb-4"><table class="w-full text-sm"><thead class="text-left text-slate-500"><tr><th class="py-1 pr-2">RUC</th><th class="pr-2">Razón social</th><th class="pr-2">Contacto</th><th class="pr-2">Teléfono</th><th class="pr-2 text-right">Crédito (días)</th><th class="pr-2">Estado</th><th></th></tr></thead><tbody id="pvBody"></tbody></table></div>
+      <form id="formProveedor" class="grid sm:grid-cols-4 gap-2 border-t pt-3">
+        <h3 id="pvTitulo" class="font-semibold sm:col-span-4">Nuevo proveedor</h3><input type="hidden" id="pvID">
+        <label class="lbl">RUC *<input id="pvRUC" required maxlength="11" inputmode="numeric" class="inp mt-1"></label>
+        <label class="lbl sm:col-span-2">Razón social *<input id="pvRazon" required maxlength="100" class="inp mt-1"></label>
+        <label class="lbl">Días de crédito<input id="pvDias" type="number" min="0" max="365" value="0" class="inp mt-1"></label>
+        <label class="lbl">Contacto<input id="pvContacto" maxlength="60" class="inp mt-1"></label>
+        <label class="lbl">Teléfono<input id="pvTel" maxlength="20" class="inp mt-1"></label>
+        <label class="lbl">Correo<input id="pvEmail" type="email" maxlength="80" class="inp mt-1"></label>
+        <label class="lbl">Estado<select id="pvEstado" class="inp mt-1"><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></select></label>
+        <label class="lbl sm:col-span-4">Dirección<input id="pvDir" maxlength="120" class="inp mt-1"></label>
+        <div class="sm:col-span-4 flex gap-2"><button type="button" id="btnPvNuevo" class="border rounded-lg px-4 py-2 hover:bg-slate-50">Nuevo</button><button type="submit" id="btnPvGuardar" class="btn px-5 py-2">Guardar proveedor</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 hidden px-5 py-3 rounded-lg shadow-lg text-white font-medium z-50 max-w-[90vw]"></div>
 
 <script>
@@ -683,7 +811,9 @@ const porId = id => productos.find(p => String(p.ID) === String(id));
 const upc = p => Math.max(1, Number(p.Unidades_Por_Caja) || 1);
 const fracc = p => upc(p) > 1 && Number(p.Precio_Unidad) > 0;
 const stockMin = p => (p.Stock_Minimo === '' || p.Stock_Minimo == null) ? STOCK_BAJO : Number(p.Stock_Minimo);
-const conReceta = p => String(p.Requiere_Receta || '').toUpperCase() === 'SI';
+const conReceta = p => String(p.Requiere_Receta || '').toUpperCase() === 'SI' || !!String(p.Control || '').trim();
+const RETENIDAS = ['IIA', 'IIIA', 'IIIB', 'IIIC'];
+function sincronizarControl() { const c = $('pControl').value; if (c) { $('pReceta').checked = true; } $('pReceta').disabled = !!c; }
 const precioDe = (p, modo) => Number(modo === 'unidad' ? p.Precio_Unidad : p.Precio);
 const unidadesDe = (p, modo, c) => modo === 'unidad' ? c : c * upc(p);
 const stockTxt = p => { const s = Number(p.Stock), u = upc(p); return u > 1 ? Math.floor(s / u) + ' caja(s) + ' + (s % u) + ' unid.' : s + ' unid.'; };
@@ -755,7 +885,7 @@ async function mostrarSuperAdmin() {
     onSalir: msg => { host.classList.add('hidden'); if (host.shadowRoot) host.shadowRoot.innerHTML = ''; cerrarSesion(msg); } });
 }
 
-const CONFIG_INICIAL = { Negocio_Nombre: '', RUC: '', Direccion: '', Telefono: '', Serie_Boleta: 'B001', Pie_Boleta: '', Dias_Alerta_Vencimiento: '90', Dias_Credito: '15', Dias_Ciclo: '30' };
+const CONFIG_INICIAL = { Negocio_Nombre: '', RUC: '', Direccion: '', Telefono: '', Serie_Boleta: 'B001', Pie_Boleta: '', Dias_Alerta_Vencimiento: '90', Dias_Credito: '15', Dias_Ciclo: '30', QF_Nombre: '', QF_CQFP: '', Vigencia_Receta_Especial: '3', Feriados: '' };
 let config = Object.assign({}, CONFIG_INICIAL);
 // El nombre del sistema es el nombre del negocio con el que se inició sesión (o el configurado en «Datos del negocio»)
 function nombreNegocio() { return String(config.Negocio_Nombre || '').trim() || (sesion && sesion.usuario && sesion.usuario.empresa) || ''; }
@@ -766,7 +896,7 @@ function aplicarMarca() {
   $('brandCaption').textContent = n ? 'Sistema de gestión' : 'Sistema de gestión farmacéutica';
   $('welcomeNombre').textContent = n || 'FARMACIA PRO 2.0';
 }
-const VERSION_API_REQUERIDA = 9;
+const VERSION_API_REQUERIDA = 10;
 function iniciarDatos() {
   const av = $('avisoVersion');
   if (av) { const antigua = (Number(sesion && sesion.version) || 0) < VERSION_API_REQUERIDA; av.classList.toggle('hidden', !antigua);
@@ -815,7 +945,7 @@ function pedirCambioClave(forzado) {
 function cerrarSesion(msg) {
   sesion = null; carrito = {}; productos = []; config = Object.assign({}, CONFIG_INICIAL); aplicarMarca();
   try { sessionStorage.removeItem('sesion'); } catch (e) {}
-  ['modal', 'modalUsuarios', 'modalInv', 'modalVentas', 'modalCaja', 'modalClientes', 'modalReportes', 'modalAlertas', 'modalEquiv', 'modalCreditos', 'modalTurnos', 'modalConfig', 'modalMant', 'modalConteo'].forEach(id => $(id).classList.add('hidden'));
+  ['modal', 'modalUsuarios', 'modalInv', 'modalVentas', 'modalCaja', 'modalClientes', 'modalReportes', 'modalAlertas', 'modalEquiv', 'modalCreditos', 'modalTurnos', 'modalConfig', 'modalMant', 'modalConteo', 'modalReclamos', 'modalCompras'].forEach(id => $(id).classList.add('hidden'));
   $('app').classList.add('hidden');
   if ($('modalClave')) $('modalClave').remove();
   $('login').classList.remove('hidden');
@@ -1021,7 +1151,7 @@ function renderProductos() {
 
     return '<div class="bg-white rounded-xl shadow-sm p-3 flex flex-col ' + ring + '">' +
       '<div class="flex items-start justify-between gap-2"><div class="font-semibold leading-tight">' + esc(p.Nombre) + '</div>' +
-        (conReceta(p) ? '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">Con Receta</span>' : '') + '</div>' +
+        (p.Control ? '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-700 text-white">Controlado ' + esc(p.Control) + '</span>' : conReceta(p) ? '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">Con Receta</span>' : '') + '</div>' +
       (detalle ? '<div class="text-sm font-medium text-emerald-800">' + esc(detalle) + '</div>' : '') +
       '<div class="text-sm text-slate-500">' + esc(p.Principio_Activo) + (p.Laboratorio ? ' · ' + esc(p.Laboratorio) : '') + '</div>' +
       '<div class="text-xs text-slate-400 mb-2">' + [p.Lote ? 'Lote ' + esc(p.Lote) : '', p.Ubicacion ? '📍 ' + esc(p.Ubicacion) : '', esc(p.Codigo_Barras)].filter(Boolean).join(' · ') + '</div>' +
@@ -1103,19 +1233,23 @@ function quitarUno(k) {
 }
 
 // ===== Receta médica (datos obligatorios al vender medicamentos con receta) =====
-function pedirReceta(nombres) {
+function pedirReceta(nombres, controlados) {
+  controlados = controlados || [];
+  const retenida = controlados.some(c => RETENIDAS.includes(c.lista));
   return new Promise(resolve => {
     const m = document.createElement('div');
     m.className = 'fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4';
     m.innerHTML = '<form class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-3 max-h-[95vh] overflow-y-auto">' +
-      '<h2 class="text-lg font-bold text-slate-800">📝 Datos de la receta médica</h2>' +
+      '<h2 class="text-lg font-bold text-slate-800">📝 ' + (retenida ? 'Receta especial (producto controlado)' : 'Datos de la receta médica') + '</h2>' +
       '<div class="rounded-lg bg-red-50 border border-red-200 p-2 text-xs text-red-800"><b>Medicamentos con receta:</b> ' + nombres.map(esc).join(', ') + '</div>' +
+      (retenida ? '<div class="rounded-lg bg-purple-50 border border-purple-300 p-2 text-xs text-purple-900"><b>Controlado: ' + controlados.map(c => esc(c.nombre) + ' (' + esc(c.lista) + ')').join(', ') + '.</b> La receta especial debe <b>retenerse</b> y archivarse. Verifica que esté completa, firmada y vigente. Dispensación bajo responsabilidad del químico farmacéutico.</div>' : '') +
       '<label class="lbl">Médico *<input id="rxMedico" required minlength="3" maxlength="80" class="inp mt-1" placeholder="Nombre del médico"></label>' +
       '<div class="grid grid-cols-2 gap-3"><label class="lbl">N.º de colegiatura (CMP) *<input id="rxCmp" required maxlength="12" class="inp mt-1"></label>' +
-      '<label class="lbl">N.º de receta<input id="rxNumero" maxlength="30" class="inp mt-1" placeholder="Opcional"></label></div>' +
+      '<label class="lbl">' + (retenida ? 'N.º de receta especial (folio) *' : 'N.º de receta') + '<input id="rxNumero" ' + (retenida ? 'required ' : '') + 'maxlength="30" class="inp mt-1" placeholder="' + (retenida ? 'Obligatorio' : 'Opcional') + '"></label></div>' +
       '<label class="lbl">Paciente *<input id="rxPaciente" required minlength="3" maxlength="80" class="inp mt-1" value="' + esc($('cNombre').value) + '"></label>' +
+      (retenida ? '<label class="lbl">DNI / documento del paciente *<input id="rxPacDoc" required maxlength="15" class="inp mt-1" value="' + esc($('cDoc').value) + '"></label>' : '') +
       '<label class="lbl">Fecha de emisión de la receta *<input id="rxFecha" type="date" required max="' + hoyISO() + '" value="' + hoyISO() + '" class="inp mt-1"></label>' +
-      '<p class="text-xs text-slate-500">Estos datos quedan en el libro de recetas y en la boleta. Verifica que la receta esté vigente y firmada.</p>' +
+      '<p class="text-xs text-slate-500">Estos datos quedan en el libro de recetas y en la boleta.' + (retenida ? ' La receta especial tiene una vigencia limitada desde su emisión: el sistema la valida.' : ' Verifica que la receta esté vigente y firmada.') + '</p>' +
       '<div class="flex gap-2"><button type="button" id="rxCancelar" class="flex-1 border rounded-lg py-2 hover:bg-slate-50">Cancelar</button><button type="submit" class="btn flex-1 py-2">Confirmar receta</button></div></form>';
     document.body.appendChild(m);
     const cerrar = v => { m.remove(); resolve(v); };
@@ -1124,7 +1258,7 @@ function pedirReceta(nombres) {
     m.querySelector('form').onsubmit = ev => {
       ev.preventDefault();
       cerrar({ medico: m.querySelector('#rxMedico').value.trim(), cmp: m.querySelector('#rxCmp').value.trim(), numero: m.querySelector('#rxNumero').value.trim(),
-        paciente: m.querySelector('#rxPaciente').value.trim(), fecha: m.querySelector('#rxFecha').value });
+        paciente: m.querySelector('#rxPaciente').value.trim(), fecha: m.querySelector('#rxFecha').value, paciente_doc: retenida ? m.querySelector('#rxPacDoc').value.trim() : '' });
     };
   });
 }
@@ -1150,7 +1284,7 @@ function imprimirBoleta(b, copia) {
   const totales = '<table>' + fila('Subtotal', moneda(b.subtotal)) + (Number(b.descuento) ? fila('Descuento', '- ' + moneda(b.descuento)) : '') + '<tr><td><b>TOTAL</b></td><td><b>' + moneda(b.total) + '</b></td></tr>' + fila('Pago', esc(b.metodo)) +
     (b.recibido !== '' && b.recibido != null && b.metodo === 'Efectivo' ? fila('Recibido', moneda(b.recibido)) + fila('Vuelto', moneda(b.vuelto)) : '') + '</table>';
   const bloqueCred = cr ? '<div class="l"></div><p><b>VENTA A CRÉDITO</b></p><table>' + (Number(cr.inicial) ? fila('Pago inicial (' + esc(cr.metodo) + ')', moneda(cr.inicial)) : '') + fila('<b>Saldo pendiente</b>', '<b>' + moneda(cr.saldo) + '</b>') + fila('Vence', esc(cr.vence)) + '</table><div class="firma">Firma del cliente</div>' : '';
-  const bloqueRx = rx ? '<div class="l"></div><p class="s"><b>Receta:</b> ' + (rx.numero ? 'N.º ' + esc(rx.numero) + ' · ' : '') + esc(rx.fecha) + '<br>Dr(a). ' + esc(rx.medico) + ' · CMP ' + esc(rx.cmp) + '<br>Paciente: ' + esc(rx.paciente) + '</p>' : '';
+  const bloqueRx = rx ? '<div class="l"></div><p class="s"><b>Receta:</b> ' + (rx.numero ? 'N.º ' + esc(rx.numero) + ' · ' : '') + esc(rx.fecha) + '<br>Dr(a). ' + esc(rx.medico) + ' · CMP ' + esc(rx.cmp) + '<br>Paciente: ' + esc(rx.paciente) + (rx.paciente_doc ? ' · Doc. ' + esc(rx.paciente_doc) : '') + (rx.retenida ? '<br><b>RECETA ESPECIAL RETENIDA</b>' : '') + '</p>' : '';
   imprimirHTML('<!doctype html><html><head><meta charset="utf-8"><title>Boleta ' + esc(b.numero) + '</title><style>' + ESTILO_TICKET + '</style></head><body>' + cabeceraTicket() + '<div class="l"></div>' +
     '<p class="c"><b>BOLETA DE VENTA INTERNA</b></p><p class="c"><b>' + esc(b.numero) + '</b></p>' + (copia ? '<p class="c"><b>*** COPIA / REIMPRESIÓN ***</b></p>' : '') +
     '<p class="s">Fecha: ' + esc(b.fecha) + '<br>Atendió: ' + esc(b.vendedor) + (b.turno ? ' · Turno ' + esc(b.turno) : '') + '</p>' +
@@ -1161,7 +1295,7 @@ function boletaDesdeVenta(v) {
   const ini = Number(v.Credito_Inicial) || 0, tot = Number(v.Total) || 0;
   return { numero: v.Numero_Boleta || v.ID_Venta, fecha: v.Fecha, lineas: v.Detalle || [{ nombre: v.Productos_Vendidos, cantidad: 1, precio: tot, subtotal: tot, modo: 'caja' }],
     subtotal: Number(v.Subtotal) || tot, descuento: Number(v.Descuento) || 0, total: tot, metodo: v.Metodo_Pago, recibido: v.Monto_Recibido, vuelto: v.Vuelto, vendedor: v.Vendedor, turno: v.Turno,
-    cliente: { nombre: v.Cliente_Nombre, doc: v.Cliente_Doc }, receta: v.Receta_Medico ? { numero: v.Receta_Numero, medico: v.Receta_Medico, cmp: v.Receta_CMP, paciente: v.Receta_Paciente, fecha: v.Receta_Fecha } : null,
+    cliente: { nombre: v.Cliente_Nombre, doc: v.Cliente_Doc }, receta: v.Receta_Medico ? { numero: v.Receta_Numero, medico: v.Receta_Medico, cmp: v.Receta_CMP, paciente: v.Receta_Paciente, fecha: v.Receta_Fecha, paciente_doc: v.Receta_Paciente_Doc, retenida: v.Receta_Retenida === 'SI' } : null,
     credito: v.Credito_Estado ? { inicial: ini, metodo: v.Credito_Inicial_Metodo, saldo: Math.round((tot - ini) * 100) / 100, vence: v.Credito_Vence } : null };
 }
 function imprimirReciboAbono(r) {
@@ -1177,7 +1311,8 @@ async function cobrar() {
   const metodo = $('metodoPago').value;
   const rx = [...new Set(claves.map(k => porId(dividir(k)[0])).filter(p => p && conReceta(p)).map(p => p.Nombre))];
   let receta = null;
-  if (rx.length) { receta = await pedirReceta(rx); if (!receta) return; }
+  const ctl = claves.map(k => porId(dividir(k)[0])).filter(p => p && p.Control).map(p => ({ nombre: p.Nombre, lista: p.Control }));
+  if (rx.length) { receta = await pedirReceta(rx, ctl); if (!receta) return; }
   let credito = null;
   if (metodo === 'Crédito') {
     if (!$('cDoc').value.trim() || !$('cNombre').value.trim()) { const d = $('cDoc').closest('details'); if (d) d.open = true; return toast('Para vender a crédito registra el DNI/RUC y el nombre del cliente', false); }
@@ -1219,7 +1354,7 @@ function abrirModal(id) {
   $('pVenc').value = p && p.Fecha_Vencimiento ? String(p.Fecha_Vencimiento).slice(0, 10) : '';
   $('pStockMin').value = v('Stock_Minimo'); $('pPrecio').value = v('Precio'); $('pPrecioCompra').value = v('Precio_Compra'); $('pStock').value = v('Stock');
   $('pUpc').value = p ? upc(p) : 1; $('pPrecioU').value = v('Precio_Unidad');
-  $('pReceta').checked = !!p && conReceta(p);
+  $('pReceta').checked = !!p && conReceta(p); $('pControl').value = p ? (p.Control || '') : ''; sincronizarControl();
   $('modal').classList.remove('hidden');
   $('pNombre').focus();
 }
@@ -1239,7 +1374,7 @@ async function guardarProducto(e) {
         Fecha_Vencimiento: $('pVenc').value, Stock_Minimo: $('pStockMin').value,
         Precio: Number($('pPrecio').value), Precio_Compra: $('pPrecioCompra').value, Stock: Number($('pStock').value),
         Unidades_Por_Caja: Number($('pUpc').value) || 1, Precio_Unidad: $('pPrecioU').value,
-        Requiere_Receta: $('pReceta').checked ? 'SI' : 'NO'
+        Requiere_Receta: $('pReceta').checked ? 'SI' : 'NO', Control: $('pControl').value
       }
     });
     toast('✅ Producto guardado (ID ' + data.id + ')');
@@ -1573,6 +1708,13 @@ let reporteActual = { titulo: '', columnas: [], filas: [], resumen: [] };
 const AVISOS_REP = {
   reposicion: 'Sugerencia = (promedio diario vendido × días de cobertura + stock mínimo) − stock vendible. Un lote vencido cuenta como stock 0. El pedido se redondea hacia arriba a cajas/packs completos y se agrupa por laboratorio para armar la orden de compra. El costo usa el precio de compra por caja registrado en el producto.',
   recetas: 'Libro de recetas: ventas que incluyeron medicamentos con receta, con los datos del médico, paciente y la boleta interna.',
+  libro_control: 'Todos los movimientos de productos controlados (compras, ventas, ajustes) con el saldo después de cada uno, y los datos de receta o proveedor. Se arma desde el Kardex, no se puede alterar a mano. Es una ayuda para el libro oficial.',
+  balance_control: 'Saldo inicial + ingresos − ventas − otras salidas ± ajustes = saldo final, por producto controlado. Úsalo como base del balance trimestral que debes presentar según el formato vigente.',
+  recetas_ret: 'Ventas con receta especial retenida (listas IIA, IIIA, IIIB y IIIC) con folio, médico, CMP, paciente y su documento. Conserva físicamente las recetas retenidas ordenadas por fecha y folio.',
+  auditoria: 'Bitácora de operaciones sensibles: quién, cuándo, qué y sobre qué. No se puede editar ni borrar desde el sistema. Las contraseñas nunca se registran.',
+  compras: 'Compras recibidas en el rango. Las anuladas aparecen con su estado y no suman al total.',
+  cxp: 'Compras a crédito con saldo pendiente. Los días de atraso cuentan desde la fecha de vencimiento.',
+  reclamos: 'Registro del Libro de Reclamaciones. El plazo de respuesta es de 15 días hábiles (sin contar feriados que no hayas configurado en «Datos del negocio»).',
   creditos: 'Saldos pendientes de ventas a crédito al día de hoy. Para registrar un cobro usa «Créditos por cobrar».',
   ventas_usuario: 'Ventas vigentes por usuario en el rango de fechas. Las ventas anuladas se muestran aparte y no suman al total. Digital = Yape, Plin, tarjeta y transferencia.',
   inv_diario: 'Movimiento del día por producto: stock inicial + entradas + ventas (neto de anulaciones y cambios) + otras salidas + ajustes = stock final. La fecha es la indicada en «Desde».',
@@ -1589,8 +1731,10 @@ function abrirReportes() {
   }
   if (!$('rHasta').value) $('rHasta').value = hoyISO();
   const admin = esAdmin();
+  if (esAdmin() && !usuarios.length) apiPost({ accion: 'listar_usuarios' }).then(u => { usuarios = u.usuarios; $('raUsuario').innerHTML = '<option value="">Todos</option>' + usuarios.map(x => '<option value="' + esc(x.Usuario) + '">' + esc(x.Nombre) + ' (' + esc(x.Usuario) + ')</option>').join(''); }).catch(() => {});
+  else if (esAdmin()) $('raUsuario').innerHTML = '<option value="">Todos</option>' + usuarios.map(x => '<option value="' + esc(x.Usuario) + '">' + esc(x.Nombre) + ' (' + esc(x.Usuario) + ')</option>').join('');
   ['rpLab', 'riLab'].forEach(id => { const sl = $(id), prev = sl.value; sl.innerHTML = '<option value="">Todos</option>' + laboratoriosCatalogo().map(l => '<option>' + esc(l) + '</option>').join(''); sl.value = prev; });
-  ['inventario', 'valorizado', 'bajo_stock', 'alertas', 'kardex', 'reposicion', 'recetas', 'creditos', 'ventas_usuario', 'inv_diario', 'conteos', 'conteos_dif', 'ciclo'].forEach(v => {
+  ['inventario', 'valorizado', 'bajo_stock', 'alertas', 'kardex', 'reposicion', 'recetas', 'creditos', 'ventas_usuario', 'inv_diario', 'conteos', 'conteos_dif', 'ciclo', 'libro_control', 'balance_control', 'recetas_ret', 'auditoria', 'compras', 'cxp', 'reclamos'].forEach(v => {
     const op = $('rTipo').querySelector('option[value="' + v + '"]');
     if (op) op.disabled = !admin;
   });
@@ -1692,13 +1836,13 @@ async function generarReporte() {
       columnas = ['Laboratorio', 'Producto', 'Concentración', 'Prioridad', 'Stock vendible (unid.)', 'Stock mínimo', 'Vendido (' + d.dias_analisis + ' d)', 'Prom. diario', 'Días de stock', 'Pedir (cajas/packs)', 'Unid. por caja', 'Pedir (unidades)', 'Costo estimado (S/)', 'Ubicación'];
       filas = (d.filas || []).map(x => [x.Laboratorio || 'Sin laboratorio', x.Producto + (x.Receta === 'SI' ? ' (RX)' : ''), x.Concentracion, x.Prioridad + (x.Vencido === 'SI' ? ' · LOTE VENCIDO' : ''), x.Stock_Vendible, x.Stock_Minimo, x.Vendido, x.Prom_Diario,
         x.Dias_Stock === null ? '—' : x.Dias_Stock, x.Pedido_Cajas, x.Unid_Caja, x.Pedido_Unid, x.Costo_Estimado === '' ? 'SIN COSTO' : Number(x.Costo_Estimado).toFixed(2), x.Ubicacion]);
-    } else if (tipo === 'recetas') {
-      const d = await apiPost({ accion: 'listar_recetas', desde, hasta });
+    } else if (tipo === 'recetas' || tipo === 'recetas_ret') {
+      const d = await apiPost({ accion: 'listar_recetas', desde, hasta, solo_retenidas: tipo === 'recetas_ret' });
       const lista = d.recetas || [], vig = lista.filter(x => x.Estado !== 'ANULADA');
-      titulo = 'Libro de recetas (ventas con receta)';
+      titulo = tipo === 'recetas_ret' ? 'Recetas retenidas (controlados)' : 'Libro de recetas (ventas con receta)';
       resumen = [['Recetas registradas', String(vig.length)], ['Anuladas', String(lista.length - vig.length)], ['Médicos distintos', String(new Set(vig.map(x => x.CMP)).size)], ['Pacientes distintos', String(new Set(vig.map(x => norm(x.Paciente))).size)]];
-      columnas = ['Fecha venta', 'Boleta interna', 'N.º receta', 'Fecha receta', 'Médico', 'CMP', 'Paciente', 'Medicamentos', 'Vendedor', 'Estado'];
-      filas = lista.map(x => [x.Fecha, x.Numero_Boleta, x.Receta_Numero, x.Fecha_Receta, x.Medico, x.CMP, x.Paciente, x.Productos, x.Vendedor, x.Estado]);
+      columnas = ['Fecha venta', 'Boleta interna', 'N.º receta (folio)', 'Fecha receta', 'Médico', 'CMP', 'Paciente', 'Doc. paciente', 'Medicamentos', 'Lista', 'Retenida', 'Vendedor', 'Estado'];
+      filas = lista.map(x => [x.Fecha, x.Numero_Boleta, x.Receta_Numero, x.Fecha_Receta, x.Medico, x.CMP, x.Paciente, x.Paciente_Doc || '', x.Productos, x.Lista_Control || '', x.Retenida === 'SI' ? 'SÍ' : 'No', x.Vendedor, x.Estado]);
     } else if (tipo === 'creditos') {
       const d = await apiPost({ accion: 'listar_creditos', estado: 'PENDIENTE' });
       const q = d.resumen || {};
@@ -1744,6 +1888,47 @@ async function generarReporte() {
       resumen = [['Laboratorios', String(c.length)], ['Nunca contados', String(c.filter(x => x.Estado === 'NUNCA').length)], ['Con conteo vencido', String(c.filter(x => x.Estado === 'VENCIDO').length)], ['Al día', String(c.filter(x => x.Estado === 'AL DIA').length)]];
       columnas = ['Laboratorio', 'Productos', 'Último conteo', 'Días desde el último', 'Estado', 'Próximo conteo', 'Responsables'];
       filas = c.map(x => [x.Laboratorio, x.Productos, x.Ultimo_Conteo || '—', x.Dias === null ? '—' : x.Dias, x.Estado, x.Proximo || 'Ya toca', x.Responsables.join(', ') || 'Sin asignar']);
+    } else if (tipo === 'libro_control') {
+      const d = await apiPost({ accion: 'reporte_libro_control', desde, hasta, lista: $('rlLista').value });
+      titulo = 'Libro de control de productos controlados';
+      resumen = [['Movimientos', String(d.filas.length)], ['Productos controlados', String(d.productos_controlados)], ['Periodo', desde + ' a ' + hasta], ['Q.F. responsable', d.qf.nombre ? d.qf.nombre + (d.qf.cqfp ? ' (CQFP ' + d.qf.cqfp + ')' : '') : 'No configurado']];
+      columnas = ['Fecha', 'Producto', 'DCI', 'Lista', 'Lote', 'Movimiento', 'Cantidad (unid.)', 'Saldo (unid.)', 'Documento', 'Paciente / Proveedor', 'Doc. paciente', 'Médico', 'CMP', 'N.º receta', 'Retenida', 'Usuario'];
+      filas = d.filas.map(x => [x.Fecha, x.Producto, x.DCI, x.Lista, x.Lote, x.Tipo, x.Cantidad, x.Saldo, x.Documento, x.Persona, x.Doc_Persona, x.Medico, x.CMP, x.Receta, x.Retenida === 'SI' ? 'SÍ' : '', x.Usuario]);
+    } else if (tipo === 'balance_control') {
+      const d = await apiPost({ accion: 'reporte_balance_controlados', desde, hasta, lista: $('rlLista').value });
+      titulo = 'Balance de productos controlados · ' + desde + ' a ' + hasta;
+      resumen = [['Productos', String(d.filas.length)], ['Ingresos (unid.)', String(d.filas.reduce((a, x) => a + x.Ingresos, 0))], ['Ventas (unid.)', String(d.filas.reduce((a, x) => a + x.Ventas, 0))], ['Q.F. responsable', d.qf.nombre ? d.qf.nombre + (d.qf.cqfp ? ' (CQFP ' + d.qf.cqfp + ')' : '') : 'No configurado']];
+      columnas = ['Lista', 'Producto', 'DCI', 'Concentración', 'Saldo inicial', 'Ingresos', 'Ventas', 'Otras salidas', 'Ajustes', 'Saldo final', 'Stock actual'];
+      filas = d.filas.map(x => [x.Lista, x.Producto, x.DCI, x.Concentracion, x.Saldo_Inicial, x.Ingresos, x.Ventas, x.Otras_Salidas, x.Ajustes, x.Saldo_Final, x.Saldo_Actual]);
+    } else if (tipo === 'auditoria') {
+      const d = await apiPost({ accion: 'auditoria_listar', desde, hasta, usuario: $('raUsuario').value, entidad: $('raEntidad').value, texto: $('raTexto').value });
+      titulo = 'Auditoría · ' + desde + ' a ' + hasta;
+      const porUs = {}; d.registros.forEach(r => { porUs[r.Usuario] = (porUs[r.Usuario] || 0) + 1; });
+      const top = Object.keys(porUs).sort((a, b) => porUs[b] - porUs[a])[0];
+      resumen = [['Registros', String(d.registros.length)], ['Usuarios distintos', String(Object.keys(porUs).length)], ['Más activo', top ? top + ' (' + porUs[top] + ')' : '—'], ['Anulaciones y ajustes', String(d.registros.filter(r => /anulad|Ajuste|aprobado|rechazado/i.test(r.Accion)).length)]];
+      columnas = ['Fecha y hora', 'Usuario', 'Rol', 'Acción', 'Entidad', 'Referencia', 'Detalle'];
+      filas = d.registros.map(r => [r.Fecha, r.Usuario, r.Rol, r.Accion, r.Entidad, r.Referencia, r.Detalle]);
+    } else if (tipo === 'compras' || tipo === 'cxp') {
+      const d = await apiPost({ accion: 'compra_listar', desde, hasta, estado_pago: tipo === 'cxp' ? 'PENDIENTE' : '' });
+      const q = d.resumen;
+      if (tipo === 'cxp') {
+        titulo = 'Cuentas por pagar a proveedores';
+        resumen = [['Compras pendientes', String(d.compras.length)], ['Por pagar', moneda(q.por_pagar)], ['Vencido', moneda(q.vencido)], ['Proveedores', String(new Set(d.compras.map(c => c.ID_Proveedor)).size)]];
+        columnas = ['Proveedor', 'RUC', 'Documento', 'Fecha compra', 'Vence', 'Días de atraso', 'Total (S/)', 'Saldo (S/)'];
+        filas = d.compras.filter(c => c.Estado === 'RECIBIDA').map(c => [c.Proveedor, c.RUC, c.Documento, c.Fecha.slice(0, 10), c.Vence, c.Atraso > 0 ? c.Atraso : 0, c.Total.toFixed(2), c.Saldo.toFixed(2)]);
+      } else {
+        titulo = 'Compras a proveedores';
+        resumen = [['Compras', String(q.n)], ['Total comprado', moneda(q.total)], ['Por pagar', moneda(q.por_pagar)], ['Vencido', moneda(q.vencido)]];
+        columnas = ['Fecha', 'Proveedor', 'RUC', 'Documento', 'Condición', 'Vence', 'Total (S/)', 'Saldo (S/)', 'Estado', 'Estado de pago', 'Controlados', 'Registró'];
+        filas = d.compras.map(c => [c.Fecha, c.Proveedor, c.RUC, c.Documento, c.Condicion === 'CREDITO' ? 'Crédito' : 'Contado', c.Vence || '—', c.Total.toFixed(2), c.Saldo.toFixed(2), c.Estado === 'ANULADA' ? 'Anulada' : 'Recibida', c.Estado_Pago, c.Controlados, c.Usuario]);
+      }
+    } else if (tipo === 'reclamos') {
+      const d = await apiPost({ accion: 'reclamo_listar', desde, hasta });
+      const q = d.resumen;
+      titulo = 'Libro de reclamaciones';
+      resumen = [['Pendientes', String(q.pendientes)], ['Fuera de plazo', String(q.vencidos)], ['Vencen en 3 días hábiles o menos', String(q.por_vencer)], ['Respondidos', String(q.respondidos)]];
+      columnas = ['N.º', 'Fecha', 'Tipo', 'Consumidor', 'Documento', 'Bien', 'Descripción', 'Monto (S/)', 'Canal', 'Estado', 'Fecha límite', 'Días háb. restantes', 'Respuesta (fecha)', 'Registrado en'];
+      filas = d.reclamos.map(r => [r.ID, r.Fecha, r.Tipo, r.Nombre, r.Doc_Tipo + ' ' + r.Doc, r.Bien, r.Descripcion_Bien, r.Monto === '' ? '' : Number(r.Monto).toFixed(2), r.Canal === 'EMAIL' ? 'Correo' : 'Carta', r.Estado, r.Limite, r.Dias_Restantes === null ? '—' : r.Dias_Restantes, r.Fecha_Respuesta || '', r.Canal_Registro === 'WEB' ? 'Web' : 'Tienda']);
     }
     reporteActual = { titulo, columnas, filas, resumen };
     renderReporte();
@@ -1844,7 +2029,7 @@ function editarTurno(id) {
 // ===== Datos del negocio (Admin) =====
 function abrirConfig() {
   $('cfNombre').value = config.Negocio_Nombre || ''; $('cfRuc').value = config.RUC || ''; $('cfTel').value = config.Telefono || ''; $('cfDir').value = config.Direccion || '';
-  $('cfSerie').value = config.Serie_Boleta || 'B001'; $('cfPie').value = config.Pie_Boleta || ''; $('cfAlerta').value = config.Dias_Alerta_Vencimiento || 90; $('cfCredito').value = config.Dias_Credito || 15; $('cfCiclo').value = config.Dias_Ciclo || 30;
+  $('cfSerie').value = config.Serie_Boleta || 'B001'; $('cfPie').value = config.Pie_Boleta || ''; $('cfAlerta').value = config.Dias_Alerta_Vencimiento || 90; $('cfCredito').value = config.Dias_Credito || 15; $('cfCiclo').value = config.Dias_Ciclo || 30; $('cfQF').value = config.QF_Nombre || ''; $('cfCQFP').value = config.QF_CQFP || ''; $('cfVigencia').value = config.Vigencia_Receta_Especial === undefined || config.Vigencia_Receta_Especial === '' ? 3 : config.Vigencia_Receta_Especial; $('cfFeriados').value = (config.Feriados || '').split(',').join(', ');
   $('modalConfig').classList.remove('hidden'); $('cfNombre').focus();
 }
 
@@ -2060,6 +2245,261 @@ async function revisarConteo(id) {
   } catch (err) { toast(err.message, false); }
 }
 
+// ===== Reportes: parámetros, periodos rápidos y accesos directos =====
+function actualizarParamsReporte() {
+  const t = $('rTipo').value;
+  $('rParamsRepo').classList.toggle('hidden', t !== 'reposicion'); $('rParamsInv').classList.toggle('hidden', t !== 'inv_diario');
+  $('rParamsConteo').classList.toggle('hidden', t !== 'conteos' && t !== 'conteos_dif');
+  $('rParamsCtl').classList.toggle('hidden', t !== 'libro_control' && t !== 'balance_control'); $('rParamsAud').classList.toggle('hidden', t !== 'auditoria');
+}
+function aplicarPeriodoRapido() {
+  const v = $('rlPeriodo').value; if (!v) return;
+  const hoy = new Date(), y = hoy.getFullYear(), q = Math.floor(hoy.getMonth() / 3), iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  let a, b;
+  if (v === 'mes') { a = new Date(y, hoy.getMonth(), 1); b = hoy; }
+  else if (v === 'trim') { a = new Date(y, q * 3, 1); b = new Date(y, q * 3 + 3, 0); }
+  else if (v === 'trimant') { const qa = q === 0 ? 3 : q - 1, ya = q === 0 ? y - 1 : y; a = new Date(ya, qa * 3, 1); b = new Date(ya, qa * 3 + 3, 0); }
+  else { a = new Date(y, 0, 1); b = hoy; }
+  $('rDesde').value = iso(a); $('rHasta').value = iso(b);
+}
+function abrirReporteTipo(tipo, periodo) {
+  abrirReportes(); $('rTipo').value = tipo; actualizarParamsReporte();
+  if (periodo) { $('rlPeriodo').value = periodo; aplicarPeriodoRapido(); }
+  generarReporte();
+}
+
+// ===== Libro de Reclamaciones =====
+function formReclamoHTML(p, publico) {
+  const L = (txt, ctl, cls) => '<label class="lbl ' + (cls || '') + '">' + txt + ctl + '</label>';
+  const I = (id, a) => '<input id="' + p + id + '" class="inp mt-1" ' + (a || '') + '>';
+  const S = (id, ops) => '<select id="' + p + id + '" class="inp mt-1">' + ops.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select>';
+  return '<div class="grid sm:grid-cols-2 gap-3">' +
+    L('Tipo *', S('Tipo', [['RECLAMO', 'Reclamo · disconformidad con el producto o servicio'], ['QUEJA', 'Queja · malestar por la atención recibida']]), 'sm:col-span-2') +
+    L('Nombre completo del consumidor *', I('Nombre', 'maxlength="80"'), 'sm:col-span-2') +
+    L('Tipo de documento *', S('DocTipo', [['DNI', 'DNI'], ['CE', 'Carné de extranjería'], ['PASAPORTE', 'Pasaporte'], ['RUC', 'RUC']])) + L('N.º de documento *', I('Doc', 'maxlength="15"')) +
+    L('Domicilio *', I('Domicilio', 'maxlength="120"'), 'sm:col-span-2') +
+    L('Teléfono', I('Tel', 'maxlength="20" inputmode="tel"')) + L('Correo electrónico', I('Email', 'type="email" maxlength="80"')) +
+    '<label class="sm:col-span-2 flex items-center gap-2 text-sm"><input id="' + p + 'Menor" type="checkbox" class="w-4 h-4"> El consumidor es menor de edad</label>' +
+    '<div id="' + p + 'ReprBox" class="hidden sm:col-span-2 grid sm:grid-cols-2 gap-3">' + L('Padre, madre o tutor *', I('Repr', 'maxlength="80"')) + L('Documento del padre, madre o tutor *', I('ReprDoc', 'maxlength="15"')) + '</div>' +
+    L('Bien contratado *', S('Bien', [['PRODUCTO', 'Producto'], ['SERVICIO', 'Servicio']])) + L('Monto reclamado (S/)', I('Monto', 'type="number" min="0" step="0.01"')) +
+    L('Descripción del producto o servicio *', I('Desc', 'maxlength="120"'), 'sm:col-span-2') +
+    L('Detalle del reclamo o la queja *', '<textarea id="' + p + 'Detalle" rows="4" maxlength="1000" class="inp mt-1"></textarea>', 'sm:col-span-2') +
+    L('Pedido del consumidor *', '<textarea id="' + p + 'Pedido" rows="2" maxlength="500" class="inp mt-1"></textarea>', 'sm:col-span-2') +
+    L('¿Cómo desea recibir la respuesta? *', S('Canal', [['EMAIL', 'Por correo electrónico'], ['CARTA', 'Por carta al domicilio']]), 'sm:col-span-2') +
+    '<label class="sm:col-span-2 flex items-start gap-2 text-xs text-slate-600"><input id="' + p + 'Acepta" type="checkbox" class="w-4 h-4 mt-0.5"> Acepto que mis datos personales se usen únicamente para atender este reclamo o queja.</label>' +
+    (publico ? '<input id="' + p + 'Web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">' : '') + '</div>' +
+    '<p class="text-xs text-slate-500 mt-2">La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI. El proveedor debe responder en un plazo no mayor a 15 días hábiles.</p>';
+}
+function montarFormReclamo(box, p, publico) {
+  box.innerHTML = formReclamoHTML(p, publico);
+  $(p + 'Menor').addEventListener('change', () => $(p + 'ReprBox').classList.toggle('hidden', !$(p + 'Menor').checked));
+}
+function leerFormReclamo(p) {
+  const g = id => $(p + id);
+  return { tipo: g('Tipo').value, nombre: g('Nombre').value, doc_tipo: g('DocTipo').value, doc_numero: g('Doc').value, domicilio: g('Domicilio').value, telefono: g('Tel').value, email: g('Email').value,
+    menor_edad: g('Menor').checked, representante: g('Repr').value, representante_doc: g('ReprDoc').value, bien: g('Bien').value, descripcion_bien: g('Desc').value, monto: g('Monto').value,
+    detalle: g('Detalle').value, pedido: g('Pedido').value, canal_respuesta: g('Canal').value, acepta: g('Acepta').checked, web: g('Web') ? g('Web').value : '' };
+}
+function imprimirHojaReclamo(h) {
+  const n = h.negocio || {}, c = h.consumidor || {}, fila = (a, b) => '<tr><th>' + a + '</th><td>' + esc(b == null ? '' : b) + '</td></tr>';
+  imprimirHTML('<!doctype html><html><head><meta charset="utf-8"><title>Hoja de reclamación ' + esc(h.id) + '</title><style>@page{size:A4;margin:14mm}body{font:12px Arial,sans-serif;color:#111}h1{font-size:18px;margin:0}h2{font-size:12px;background:#e8eef2;padding:4px 6px;margin:12px 0 4px}table{width:100%;border-collapse:collapse}th{text-align:left;width:32%;padding:3px 6px;border:1px solid #bbb;background:#f6f8fa;font-weight:600}td{padding:3px 6px;border:1px solid #bbb}.cab{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px}.box{border:1px solid #bbb;padding:6px;min-height:60px;white-space:pre-wrap}.firmas{display:flex;gap:40px;margin-top:46px}.firmas div{flex:1;border-top:1px solid #111;text-align:center;padding-top:4px}.p{font-size:10px;color:#444;margin-top:10px}</style></head><body>' +
+    '<div class="cab"><div><h1>HOJA DE RECLAMACIÓN</h1><div>Libro de Reclamaciones</div></div><div style="text-align:right"><b>N.º ' + esc(h.id) + '</b><br>Fecha: ' + esc(h.fecha) + '</div></div>' +
+    '<h2>1. IDENTIFICACIÓN DEL PROVEEDOR</h2><table>' + fila('Razón social / nombre', n.nombre) + fila('RUC', n.ruc) + fila('Domicilio', n.direccion) + fila('Teléfono', n.telefono) + '</table>' +
+    '<h2>2. IDENTIFICACIÓN DEL CONSUMIDOR RECLAMANTE</h2><table>' + fila('Nombre', c.nombre) + fila('Documento', c.doc_tipo + ' ' + c.doc) + fila('Domicilio', c.domicilio) + fila('Teléfono', c.telefono) + fila('Correo electrónico', c.email) +
+    (c.menor ? fila('Padre / madre / tutor', c.representante + ' (' + c.representante_doc + ')') : '') + '</table>' +
+    '<h2>3. IDENTIFICACIÓN DEL BIEN CONTRATADO</h2><table>' + fila('Tipo', h.bien === 'PRODUCTO' ? 'Producto' : 'Servicio') + fila('Descripción', h.descripcion_bien) + fila('Monto reclamado', h.monto === '' || h.monto == null ? '' : 'S/ ' + Number(h.monto).toFixed(2)) + '</table>' +
+    '<h2>4. DETALLE DE LA RECLAMACIÓN Y PEDIDO DEL CONSUMIDOR</h2><table>' + fila('Tipo', h.tipo === 'RECLAMO' ? 'RECLAMO (disconformidad con el producto o servicio)' : 'QUEJA (malestar por la atención al público)') + '</table>' +
+    '<div class="box"><b>Detalle:</b> ' + esc(h.detalle) + '</div><div class="box" style="min-height:40px"><b>Pedido del consumidor:</b> ' + esc(h.pedido) + '</div>' +
+    '<h2>5. OBSERVACIONES Y ACCIONES ADOPTADAS POR EL PROVEEDOR</h2><div class="box" style="min-height:90px"></div>' +
+    '<p style="margin-top:8px"><b>Respuesta por:</b> ' + (h.canal === 'EMAIL' ? 'correo electrónico' : 'carta al domicilio') + ' · <b>Fecha límite de respuesta (aprox.):</b> ' + esc(h.limite) + '</p>' +
+    '<div class="firmas"><div>Firma del consumidor</div><div>Firma / sello del proveedor</div></div>' +
+    '<p class="p">* La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI. * El proveedor debe dar respuesta al reclamo en un plazo no mayor a ' + (h.plazo_dias || 15) + ' días hábiles. * La confirmación de recepción no implica aceptación del reclamo.</p></body></html>');
+}
+let reclamos = [], reclamoSel = null;
+function verTabReclamos(t) {
+  ['reg', 'lista'].forEach(x => { $('tabq-' + x).classList.toggle('hidden', x !== t); $('bq-' + x).className = 'px-4 py-2 rounded-lg text-sm font-semibold ' + (x === t ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200') + (x === 'lista' && !esAdmin() ? ' hidden' : ''); });
+  $('bq-reg').textContent = 'Registrar en tienda'; $('bq-lista').textContent = 'Reclamos recibidos';
+}
+async function abrirReclamos(tab) {
+  const admin = esAdmin();
+  $('modalReclamos').classList.remove('hidden');
+  montarFormReclamo($('rcFormBox'), 'rc', false);
+  $('rcAdminBar').classList.toggle('hidden', !admin);
+  $('rcLink').value = location.origin + location.pathname + '?libro=' + (sesion.usuario.codigoFarmacia || '');
+  verTabReclamos(tab || (admin ? 'lista' : 'reg'));
+  if (admin) await cargarReclamos();
+}
+async function cargarReclamos() {
+  try {
+    const d = await apiPost({ accion: 'reclamo_listar', estado: $('rcFiltro').value });
+    reclamos = d.reclamos || []; const q = d.resumen || {};
+    $('rcResumen').innerHTML = [['Pendientes', q.pendientes || 0], ['Fuera de plazo', q.vencidos || 0], ['Vencen en ≤ 3 días háb.', q.por_vencer || 0], ['Respondidos', q.respondidos || 0]].map(x => tarjetaReporte(x[0], x[1])).join('') +
+      (d.feriados_configurados ? '' : '<p class="col-span-2 sm:col-span-4 text-xs text-amber-700">Los plazos solo excluyen sábados y domingos. Configura los feriados en «Datos del negocio» para que sean exactos.</p>');
+    renderReclamos();
+  } catch (err) { toast(err.message, false); }
+}
+function plazoTxt(r) {
+  if (r.Estado !== 'PENDIENTE') return '<span class="text-slate-400">—</span>';
+  if (r.Vencido) return '<span class="text-xs font-bold text-red-600">Fuera de plazo (' + Math.abs(r.Dias_Restantes) + ' d háb.)</span>';
+  return '<span class="text-xs font-semibold ' + (r.Dias_Restantes <= 3 ? 'text-amber-700' : 'text-emerald-700') + '">' + r.Dias_Restantes + ' días háb. · límite ' + esc(r.Limite) + '</span>';
+}
+function renderReclamos() {
+  $('rcBody').innerHTML = reclamos.length ? reclamos.map(r => '<tr class="border-t"><td class="py-1 pr-2 whitespace-nowrap">' + esc(r.ID) + '</td><td class="pr-2 whitespace-nowrap">' + esc(r.Fecha.slice(0, 10)) + '</td><td class="pr-2">' + (r.Tipo === 'QUEJA' ? 'Queja' : 'Reclamo') +
+    '</td><td class="pr-2">' + esc(r.Nombre) + '<div class="text-xs text-slate-400">' + esc(r.Doc_Tipo + ' ' + r.Doc) + '</div></td><td class="pr-2">' + esc(r.Descripcion_Bien) + '</td><td class="pr-2">' + plazoTxt(r) + '</td><td class="pr-2">' +
+    (r.Estado === 'PENDIENTE' ? '<span class="text-xs font-bold text-amber-700">Pendiente</span>' : '<span class="text-xs font-bold text-emerald-700">Respondido</span>') + '</td><td><button data-rcver="' + esc(r.ID) + '" class="text-xs text-blue-600 font-semibold hover:underline">Ver / responder</button></td></tr>').join('')
+    : '<tr><td colspan="8" class="py-4 text-center text-slate-400">No hay reclamos en este filtro.</td></tr>';
+}
+function verReclamo(id) {
+  const r = reclamos.find(x => x.ID === id); if (!r) return; reclamoSel = r;
+  const box = $('rcDetalle');
+  box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2"><b>' + esc(r.ID) + ' · ' + (r.Tipo === 'QUEJA' ? 'Queja' : 'Reclamo') + ' · registrado en ' + (r.Canal_Registro === 'WEB' ? 'la web' : 'tienda') + '</b><button data-rcimp="1" class="border rounded-lg px-3 py-1 text-xs font-semibold hover:bg-slate-50">🖨 Imprimir hoja</button></div>' +
+    '<div class="grid sm:grid-cols-2 gap-2"><div><b>Consumidor:</b> ' + esc(r.Nombre) + ' (' + esc(r.Doc_Tipo + ' ' + r.Doc) + ')' + (r.Menor ? '<br><b>Representante:</b> ' + esc(r.Representante) + ' (' + esc(r.Representante_Doc) + ')' : '') + '</div><div><b>Contacto:</b> ' + esc(r.Telefono || '—') + ' · ' + esc(r.Email || '—') + '<br><b>Domicilio:</b> ' + esc(r.Domicilio) + '</div></div>' +
+    '<div><b>Bien:</b> ' + (r.Bien === 'PRODUCTO' ? 'Producto' : 'Servicio') + ' — ' + esc(r.Descripcion_Bien) + (r.Monto !== '' ? ' (S/ ' + Number(r.Monto).toFixed(2) + ')' : '') + '</div>' +
+    '<div class="rounded bg-slate-50 p-2"><b>Detalle:</b> ' + esc(r.Detalle) + '</div><div class="rounded bg-slate-50 p-2"><b>Pedido:</b> ' + esc(r.Pedido) + '</div>' +
+    '<div><b>Responder por:</b> ' + (r.Canal === 'EMAIL' ? 'correo electrónico (' + esc(r.Email) + ')' : 'carta al domicilio') + ' · <b>Plazo:</b> ' + plazoTxt(r) + '</div>' +
+    (r.Estado === 'PENDIENTE' ? '<label class="lbl block">Respuesta al consumidor *<textarea id="rcResp" rows="4" maxlength="1500" class="inp mt-1"></textarea></label><label class="lbl block">Acciones adoptadas<input id="rcAcc" maxlength="500" class="inp mt-1"></label><button data-rcresp="' + esc(r.ID) + '" class="btn px-4 py-2">Registrar respuesta' + (r.Canal === 'EMAIL' ? ' y enviar por correo' : '') + '</button>'
+      : '<div class="rounded bg-emerald-50 p-2"><b>Respuesta (' + esc(r.Fecha_Respuesta) + ', ' + esc(r.Respondido_Por) + '):</b> ' + esc(r.Respuesta) + (r.Acciones ? '<br><b>Acciones:</b> ' + esc(r.Acciones) : '') + '</div>');
+  box.classList.remove('hidden');
+}
+function hojaDesdeReclamo(r) {
+  return { id: r.ID, fecha: r.Fecha, tipo: r.Tipo, consumidor: { nombre: r.Nombre, doc_tipo: r.Doc_Tipo, doc: r.Doc, domicilio: r.Domicilio, telefono: r.Telefono, email: r.Email, menor: r.Menor, representante: r.Representante, representante_doc: r.Representante_Doc },
+    bien: r.Bien, descripcion_bien: r.Descripcion_Bien, monto: r.Monto, detalle: r.Detalle, pedido: r.Pedido, canal: r.Canal, limite: r.Limite, negocio: { nombre: nombreNegocio(), ruc: config.RUC, direccion: config.Direccion, telefono: config.Telefono }, plazo_dias: 15 };
+}
+async function registrarReclamoTienda() {
+  const b = $('btnRcGuardar'); b.disabled = true;
+  try {
+    const datos = leerFormReclamo('rc');
+    if (!datos.acepta) throw new Error('Marca la casilla de aceptación del tratamiento de datos personales');
+    const d = await apiPost({ accion: 'reclamo_registrar', datos });
+    toast('✅ ' + (datos.tipo === 'QUEJA' ? 'Queja' : 'Reclamo') + ' ' + d.id + ' registrado' + (d.correo_enviado ? ' · constancia enviada por correo' : ''));
+    imprimirHojaReclamo(d.hoja);
+    montarFormReclamo($('rcFormBox'), 'rc', false);
+    if (esAdmin()) cargarReclamos();
+  } catch (err) { toast(err.message, false); }
+  finally { b.disabled = false; }
+}
+// ---- Pantalla pública del libro virtual (?libro=CODIGO) ----
+async function apiPublic(payload) {
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'No se pudo completar la operación');
+  return data;
+}
+async function iniciarLibroPublico(codigo) {
+  $('login').classList.add('hidden'); $('app').classList.add('hidden'); $('libroPublico').classList.remove('hidden');
+  document.title = 'Libro de Reclamaciones';
+  try {
+    const d = await apiPublic({ accion: 'libro_info', codigo });
+    $('lpNegocio').textContent = d.negocio.nombre || 'Libro de Reclamaciones';
+    $('lpDatos').textContent = [d.negocio.ruc ? 'RUC ' + d.negocio.ruc : '', d.negocio.direccion, d.negocio.telefono ? 'Tel. ' + d.negocio.telefono : ''].filter(Boolean).join(' · ');
+    document.title = 'Libro de Reclamaciones · ' + (d.negocio.nombre || '');
+    montarFormReclamo($('lpFormBox'), 'lp', true); $('lpForm').classList.remove('hidden');
+  } catch (err) { $('lpNegocio').textContent = 'Libro de Reclamaciones'; $('lpError').textContent = 'No se pudo abrir el libro: ' + err.message + '. Verifica el enlace.'; $('lpError').classList.remove('hidden'); }
+}
+async function enviarReclamoPublico() {
+  const b = $('btnLpEnviar'); $('lpError').classList.add('hidden'); b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const d = await apiPublic({ accion: 'reclamo_publico', codigo: LIBRO_COD, datos: leerFormReclamo('lp') });
+    if (!d.hoja) { $('lpForm').classList.add('hidden'); return; }
+    window.__hojaPublica = d.hoja;
+    $('lpForm').classList.add('hidden');
+    $('lpOk').innerHTML = '<div class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 space-y-2"><div class="text-lg font-bold text-emerald-800">✅ Tu ' + (d.hoja.tipo === 'QUEJA' ? 'queja' : 'reclamo') + ' fue registrado</div>' +
+      '<div class="text-sm">N.º de registro: <b>' + esc(d.hoja.id) + '</b><br>Fecha: ' + esc(d.hoja.fecha) + '<br>Recibirás la respuesta por ' + (d.hoja.canal === 'EMAIL' ? 'correo electrónico' : 'carta a tu domicilio') + ' en un plazo no mayor a ' + d.hoja.plazo_dias + ' días hábiles (fecha límite aproximada: ' + esc(d.hoja.limite) + ').' +
+      (d.correo_enviado ? '<br>Te enviamos una constancia a tu correo.' : '') + '</div><div class="flex flex-wrap gap-2"><button id="btnLpImprimir" class="btn px-4 py-2" type="button">🖨 Imprimir / guardar como PDF</button><button id="btnLpOtro" class="border rounded-lg px-4 py-2 hover:bg-white" type="button">Registrar otro</button></div>' +
+      '<p class="text-xs text-slate-500">Guarda tu número de registro. La confirmación indica solo que recibimos tu reclamo, no que se acepte.</p></div>';
+    $('lpOk').classList.remove('hidden');
+    $('btnLpImprimir').addEventListener('click', () => imprimirHojaReclamo(window.__hojaPublica));
+    $('btnLpOtro').addEventListener('click', () => { $('lpOk').classList.add('hidden'); montarFormReclamo($('lpFormBox'), 'lp', true); $('lpForm').classList.remove('hidden'); });
+  } catch (err) { $('lpError').textContent = err.message; $('lpError').classList.remove('hidden'); window.scrollTo(0, 0); }
+  finally { b.disabled = false; b.textContent = 'Enviar reclamo'; }
+}
+
+// ===== Compras y proveedores =====
+let provs = [], cpLin = [], comprasLista = [], compraPago = null, provEdit = null;
+function verTabCompras(t) {
+  ['nueva', 'lista', 'prov'].forEach(x => { $('tabp-' + x).classList.toggle('hidden', x !== t); $('bp-' + x).className = 'px-4 py-2 rounded-lg text-sm font-semibold ' + (x === t ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200'); });
+}
+async function cargarProveedores() {
+  const d = await apiPost({ accion: 'proveedor_listar' }); provs = d.proveedores || [];
+  const act = provs.filter(p => p.Estado === 'ACTIVO');
+  $('cpProv').innerHTML = '<option value="">— selecciona —</option>' + act.map(p => '<option value="' + esc(p.ID) + '">' + esc(p.Razon_Social) + ' (' + esc(p.RUC) + ')</option>').join('');
+  $('cpFProv').innerHTML = '<option value="">Todos</option>' + provs.map(p => '<option value="' + esc(p.ID) + '">' + esc(p.Razon_Social) + '</option>').join('');
+  $('pvBody').innerHTML = provs.length ? provs.map(p => '<tr class="border-t"><td class="py-1 pr-2">' + esc(p.RUC) + '</td><td class="pr-2">' + esc(p.Razon_Social) + '</td><td class="pr-2">' + esc(p.Contacto) + '</td><td class="pr-2">' + esc(p.Telefono) + '</td><td class="pr-2 text-right">' + p.Dias_Credito +
+    '</td><td class="pr-2">' + (p.Estado === 'ACTIVO' ? 'Activo' : '<span class="text-slate-400">Inactivo</span>') + '</td><td><button data-pvedit="' + esc(p.ID) + '" class="text-xs text-blue-600 hover:underline">✏️ Editar</button></td></tr>').join('')
+    : '<tr><td colspan="7" class="py-3 text-center text-slate-400">Aún no hay proveedores. Registra el primero abajo.</td></tr>';
+}
+async function abrirCompras(tab) {
+  $('modalCompras').classList.remove('hidden');
+  const hoy = hoyISO(), d90 = new Date(); d90.setDate(d90.getDate() - 90);
+  if (!$('cpFHasta').value) { $('cpFHasta').value = hoy; $('cpFDesde').value = d90.toISOString().slice(0, 10); }
+  $('cpDatalist').innerHTML = productos.map(p => '<option value="' + esc(p.Nombre + (p.Concentracion ? ' ' + p.Concentracion : '') + (p.Laboratorio ? ' · ' + p.Laboratorio : '') + ' · ID:' + p.ID) + '"></option>').join('');
+  verTabCompras(tab || 'nueva'); renderLineasCompra(); limpiarFormProveedor();
+  try { await cargarProveedores(); await cargarCompras(); } catch (err) { toast(err.message, false); }
+}
+function agregarLineaCompra() {
+  const m = String($('cpBuscar').value).match(/ID:(\S+)\s*$/), p = m ? porId(m[1]) : null;
+  if (!p) return toast('Elige un producto de la lista desplegable', false);
+  if (cpLin.some(l => String(l.id) === String(p.ID))) return toast('Ese producto ya está en la compra', false);
+  cpLin.push({ id: p.ID, nombre: p.Nombre + (p.Concentracion ? ' ' + p.Concentracion : ''), upc: upc(p), control: p.Control || '', cajas: '', sueltas: '', lote: '', vence: '', costo: p.Precio_Compra !== undefined && p.Precio_Compra !== '' ? p.Precio_Compra : '' });
+  $('cpBuscar').value = ''; renderLineasCompra();
+}
+function subtotalLinea(l) { return (Number(l.costo) || 0) * ((Number(l.cajas) || 0) + (l.upc > 1 ? (Number(l.sueltas) || 0) / l.upc : 0)); }
+function totalCompra() { return Math.round(cpLin.reduce((t, l) => t + subtotalLinea(l), 0) * 100) / 100; }
+function actualizarTotalesCompra() {
+  cpLin.forEach((l, i) => { const td = document.querySelector('[data-cpsub="' + i + '"]'); if (td) td.textContent = moneda(subtotalLinea(l)); });
+  $('cpTotal').textContent = moneda(totalCompra());
+  const ctl = cpLin.filter(l => l.control);
+  $('cpAviso').textContent = ctl.length ? 'Incluye productos controlados (' + ctl.map(l => l.nombre + ' ' + l.control).join(', ') + '): el número de documento del proveedor es obligatorio.' : '';
+}
+function renderLineasCompra() {
+  $('cpLineas').innerHTML = cpLin.length ? cpLin.map((l, i) => '<tr class="border-t"><td class="py-1 pr-2">' + esc(l.nombre) + (l.control ? ' <span class="text-[10px] font-bold text-purple-700">CONTROLADO ' + esc(l.control) + '</span>' : '') + '<div class="text-xs text-slate-400">' + (l.upc > 1 ? l.upc + ' unid. por caja' : 'se compra por unidad') + '</div></td>' +
+    '<td class="pr-2"><input type="number" min="0" step="1" data-cpi="' + i + '" data-cpf="cajas" value="' + esc(l.cajas) + '" class="inp !py-1 w-20"></td>' +
+    '<td class="pr-2">' + (l.upc > 1 ? '<input type="number" min="0" step="1" data-cpi="' + i + '" data-cpf="sueltas" value="' + esc(l.sueltas) + '" class="inp !py-1 w-20">' : '<span class="text-slate-300">—</span>') + '</td>' +
+    '<td class="pr-2"><input data-cpi="' + i + '" data-cpf="lote" maxlength="40" value="' + esc(l.lote) + '" class="inp !py-1 w-28"></td><td class="pr-2"><input type="date" data-cpi="' + i + '" data-cpf="vence" value="' + esc(l.vence) + '" class="inp !py-1"></td>' +
+    '<td class="pr-2"><input type="number" min="0" step="0.01" data-cpi="' + i + '" data-cpf="costo" value="' + esc(l.costo) + '" class="inp !py-1 w-24"></td><td class="pr-2 text-right" data-cpsub="' + i + '">' + moneda(subtotalLinea(l)) + '</td><td><button data-cprm="' + i + '" class="text-red-600 hover:underline">✕</button></td></tr>').join('')
+    : '<tr><td colspan="8" class="py-4 text-center text-slate-400">Agrega los productos que llegaron con esta compra.</td></tr>';
+  actualizarTotalesCompra();
+}
+async function registrarCompraWeb() {
+  const b = $('btnCpRegistrar');
+  if (!$('cpProv').value) return toast('Selecciona el proveedor', false);
+  if (!cpLin.length) return toast('Agrega al menos un producto', false);
+  const falta = cpLin.find(l => (!(Number(l.cajas) > 0) && !(Number(l.sueltas) > 0)) || !String(l.lote).trim() || !l.vence || !(Number(l.costo) > 0));
+  if (falta) return toast('Completa cantidad, lote, vencimiento y costo de «' + falta.nombre + '»', false);
+  if (!confirm('Se sumarán al stock ' + cpLin.length + ' producto(s) por un total de ' + moneda(totalCompra()) + '. ¿Registrar la compra?')) return;
+  b.disabled = true;
+  try {
+    const d = await apiPost({ accion: 'compra_registrar', id_proveedor: $('cpProv').value, doc_tipo: $('cpDocTipo').value, doc_numero: $('cpDocNum').value, condicion: $('cpCond').value, dias_credito: $('cpDias').value, observacion: $('cpObs').value,
+      lineas: cpLin.map(l => ({ id_producto: l.id, cajas: Number(l.cajas) || 0, sueltas: Number(l.sueltas) || 0, lote: l.lote, vencimiento: l.vence, costo_caja: Number(l.costo) })) });
+    toast('✅ Compra registrada · ' + moneda(d.total));
+    if (d.avisos && d.avisos.length) alert('Atención:\n\n' + d.avisos.join('\n'));
+    cpLin = []; $('cpDocNum').value = ''; $('cpObs').value = ''; renderLineasCompra();
+    await cargarProductos(); await cargarCompras();
+  } catch (err) { toast(err.message, false); }
+  finally { b.disabled = false; }
+}
+async function cargarCompras() {
+  const d = await apiPost({ accion: 'compra_listar', desde: $('cpFDesde').value, hasta: $('cpFHasta').value, estado_pago: $('cpFEstado').value, id_proveedor: $('cpFProv').value, con_detalle: true });
+  comprasLista = d.compras || []; const q = d.resumen || {};
+  $('cpResumen').innerHTML = [['Compras', q.n || 0], ['Total comprado', moneda(q.total)], ['Por pagar', moneda(q.por_pagar)], ['Vencido', moneda(q.vencido)]].map(x => tarjetaReporte(x[0], x[1])).join('');
+  $('cmBody').innerHTML = comprasLista.length ? comprasLista.map(c => {
+    const pago = c.Estado === 'ANULADA' ? '<span class="text-xs text-slate-400">Anulada</span>' : c.Estado_Pago === 'PAGADA' ? '<span class="text-xs font-semibold text-emerald-700">Pagada</span>' : c.Atraso > 0 ? '<span class="text-xs font-bold text-red-600">Vencida ' + c.Atraso + ' d</span>' : '<span class="text-xs font-semibold text-amber-700">Por pagar</span>';
+    const det = compraDet === c.ID ? '<tr class="bg-slate-50"><td colspan="8" class="p-3 text-xs">' + (c.Controlados ? '<b class="text-purple-700">Controlados: ' + esc(c.Controlados) + '</b><br>' : '') + c.Lineas.map(l => esc(l.nombre) + ' · ' + l.cajas + ' caj.' + (l.sueltas ? ' + ' + l.sueltas + ' u.' : '') + ' · lote ' + esc(l.lote) + ' · vence ' + esc(l.vence) + ' · ' + moneda(l.costo_caja) + '/caja = ' + moneda(l.subtotal)).join('<br>') +
+      (c.Pagos && c.Pagos.length ? '<br><b>Pagos:</b> ' + c.Pagos.map(p => esc(p.Fecha.slice(0, 10)) + ' ' + esc(p.Metodo) + ' ' + moneda(p.Monto)).join(' · ') : '') + (c.Observacion ? '<br>Obs.: ' + esc(c.Observacion) : '') + '</td></tr>' : '';
+    return '<tr class="border-t"><td class="py-1 pr-2 whitespace-nowrap">' + esc(c.Fecha.slice(0, 10)) + '</td><td class="pr-2">' + esc(c.Proveedor) + '</td><td class="pr-2">' + esc(c.Documento) + (c.Controlados ? ' <span class="text-[10px] font-bold text-purple-700">CTRL</span>' : '') + '</td><td class="pr-2">' + pago + '</td><td class="pr-2">' + esc(c.Vence || '—') +
+      '</td><td class="pr-2 text-right">' + moneda(c.Total) + '</td><td class="pr-2 text-right font-semibold">' + (c.Estado === 'ANULADA' ? '—' : moneda(c.Saldo)) + '</td><td class="whitespace-nowrap space-x-2"><button data-cpdet="' + esc(c.ID) + '" class="text-xs text-blue-600 hover:underline">' + (compraDet === c.ID ? 'Ocultar' : 'Detalle') + '</button>' +
+      (c.Estado === 'RECIBIDA' && c.Estado_Pago === 'PENDIENTE' ? '<button data-cppagar="' + esc(c.ID) + '" class="text-xs text-emerald-700 font-semibold hover:underline">Pagar</button>' : '') + (c.Estado === 'RECIBIDA' && !(c.Pagos && c.Pagos.length) ? '<button data-cpanular="' + esc(c.ID) + '" class="text-xs text-red-600 hover:underline">Anular</button>' : '') + '</td></tr>' + det;
+  }).join('') : '<tr><td colspan="8" class="py-4 text-center text-slate-400">No hay compras en este filtro.</td></tr>';
+}
+let compraDet = null;
+function limpiarFormProveedor() {
+  $('pvTitulo').textContent = 'Nuevo proveedor'; ['pvID', 'pvRUC', 'pvRazon', 'pvContacto', 'pvTel', 'pvEmail', 'pvDir'].forEach(id => { $(id).value = ''; }); $('pvDias').value = 0; $('pvEstado').value = 'ACTIVO';
+}
+function editarProveedor(id) {
+  const p = provs.find(x => x.ID === id); if (!p) return;
+  $('pvTitulo').textContent = 'Editar proveedor'; $('pvID').value = p.ID; $('pvRUC').value = p.RUC; $('pvRazon').value = p.Razon_Social; $('pvContacto').value = p.Contacto; $('pvTel').value = p.Telefono; $('pvEmail').value = p.Email; $('pvDir').value = p.Direccion; $('pvDias').value = p.Dias_Credito; $('pvEstado').value = p.Estado;
+}
+
 // ===== Eventos =====
 $('btnReportes').addEventListener('click', abrirReportes);
 $('btnCerrarReportes').addEventListener('click', () => $('modalReportes').classList.add('hidden'));
@@ -2197,7 +2637,7 @@ $('formConfig').addEventListener('submit', async e => {
   e.preventDefault();
   const b = $('btnGuardarConfig'); b.disabled = true;
   const datos = { Negocio_Nombre: $('cfNombre').value, RUC: $('cfRuc').value, Telefono: $('cfTel').value, Direccion: $('cfDir').value, Serie_Boleta: $('cfSerie').value, Pie_Boleta: $('cfPie').value,
-    Dias_Alerta_Vencimiento: $('cfAlerta').value, Dias_Credito: $('cfCredito').value, Dias_Ciclo: $('cfCiclo').value };
+    Dias_Alerta_Vencimiento: $('cfAlerta').value, Dias_Credito: $('cfCredito').value, Dias_Ciclo: $('cfCiclo').value, QF_Nombre: $('cfQF').value, QF_CQFP: $('cfCQFP').value, Vigencia_Receta_Especial: $('cfVigencia').value, Feriados: $('cfFeriados').value };
   try {
     await apiPost({ accion: 'guardar_config', datos });
     config = Object.assign(config, datos, { Serie_Boleta: String(datos.Serie_Boleta).trim().toUpperCase() });
@@ -2248,7 +2688,8 @@ $('btnArchRun').addEventListener('click', async () => {
 $('cLab').addEventListener('change', renderCuadre);
 $('fArchivo').addEventListener('change', cargarKardex);
 $('vArchivo').addEventListener('change', cargarVentas);
-$('rTipo').addEventListener('change', () => { const t = $('rTipo').value; $('rParamsRepo').classList.toggle('hidden', t !== 'reposicion'); $('rParamsInv').classList.toggle('hidden', t !== 'inv_diario'); $('rParamsConteo').classList.toggle('hidden', t !== 'conteos' && t !== 'conteos_dif'); });
+$('rTipo').addEventListener('change', actualizarParamsReporte);
+$('rlPeriodo').addEventListener('change', aplicarPeriodoRapido);
 
 // ---- Eventos: conteo de inventario ----
 $('btnConteo').addEventListener('click', () => abrirConteo('asig'));
@@ -2286,9 +2727,74 @@ $('cpDetalle').addEventListener('click', async e => {
   } catch (err) { toast(err.message, false); }
 });
 
+// ---- Eventos: reclamos, compras y cumplimiento ----
+$('btnReclamos').addEventListener('click', () => abrirReclamos());
+$('btnCerrarReclamos').addEventListener('click', () => $('modalReclamos').classList.add('hidden'));
+$('bq-reg').addEventListener('click', () => verTabReclamos('reg'));
+$('bq-lista').addEventListener('click', () => { verTabReclamos('lista'); cargarReclamos(); });
+$('rcFiltro').addEventListener('change', cargarReclamos);
+$('btnRcGuardar').addEventListener('click', registrarReclamoTienda);
+$('btnRcCopiar').addEventListener('click', () => { $('rcLink').select(); try { navigator.clipboard.writeText($('rcLink').value); toast('Enlace copiado'); } catch (e) { document.execCommand('copy'); toast('Enlace copiado'); } });
+$('rcBody').addEventListener('click', e => { const b = e.target.closest('[data-rcver]'); if (b) verReclamo(b.dataset.rcver); });
+$('rcDetalle').addEventListener('click', async e => {
+  if (e.target.closest('[data-rcimp]')) { if (reclamoSel) imprimirHojaReclamo(hojaDesdeReclamo(reclamoSel)); return; }
+  const b = e.target.closest('[data-rcresp]'); if (!b) return;
+  try {
+    const d = await apiPost({ accion: 'reclamo_responder', id: b.dataset.rcresp, respuesta: $('rcResp').value, acciones: $('rcAcc').value });
+    toast('✅ Respuesta registrada' + (d.correo_enviado ? ' y enviada por correo' : d.canal === 'EMAIL' ? ' (no se pudo enviar el correo: envíalo manualmente)' : '. Envía la carta al domicilio del consumidor'));
+    $('rcDetalle').classList.add('hidden'); await cargarReclamos();
+  } catch (err) { toast(err.message, false); }
+});
+if ($('btnLpEnviar')) $('btnLpEnviar').addEventListener('click', enviarReclamoPublico);
+
+$('btnCompras').addEventListener('click', () => abrirCompras('nueva'));
+$('btnCerrarCompras').addEventListener('click', () => $('modalCompras').classList.add('hidden'));
+$('bp-nueva').addEventListener('click', () => verTabCompras('nueva'));
+$('bp-lista').addEventListener('click', () => { verTabCompras('lista'); cargarCompras().catch(err => toast(err.message, false)); });
+$('bp-prov').addEventListener('click', () => verTabCompras('prov'));
+$('cpCond').addEventListener('change', () => { const cr = $('cpCond').value === 'CREDITO'; $('cpDiasWrap').classList.toggle('hidden', !cr); if (cr && !$('cpDias').value) { const p = provs.find(x => x.ID === $('cpProv').value); $('cpDias').value = p && p.Dias_Credito ? p.Dias_Credito : 30; } });
+$('cpProv').addEventListener('change', () => { const p = provs.find(x => x.ID === $('cpProv').value); if (p && p.Dias_Credito) $('cpDias').value = p.Dias_Credito; });
+$('btnCpAgregar').addEventListener('click', agregarLineaCompra);
+$('cpBuscar').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarLineaCompra(); } });
+$('cpLineas').addEventListener('input', e => { const el = e.target.closest('[data-cpi]'); if (!el) return; cpLin[Number(el.dataset.cpi)][el.dataset.cpf] = el.value; actualizarTotalesCompra(); });
+$('cpLineas').addEventListener('click', e => { const b = e.target.closest('[data-cprm]'); if (b) { cpLin.splice(Number(b.dataset.cprm), 1); renderLineasCompra(); } });
+$('btnCpRegistrar').addEventListener('click', registrarCompraWeb);
+$('btnCpFiltrar').addEventListener('click', () => cargarCompras().catch(err => toast(err.message, false)));
+$('cmBody').addEventListener('click', async e => {
+  const det = e.target.closest('[data-cpdet]'); if (det) { compraDet = compraDet === det.dataset.cpdet ? null : det.dataset.cpdet; return cargarCompras(); }
+  const pg = e.target.closest('[data-cppagar]');
+  if (pg) { compraPago = comprasLista.find(c => c.ID === pg.dataset.cppagar); if (!compraPago) return; $('ppInfo').textContent = compraPago.Proveedor + ' · ' + compraPago.Documento + ' · saldo ' + moneda(compraPago.Saldo); $('ppMonto').value = compraPago.Saldo; $('ppMonto').max = compraPago.Saldo; $('formPagoProv').classList.remove('hidden'); return; }
+  const an = e.target.closest('[data-cpanular]');
+  if (an) { const motivo = prompt('Motivo de la anulación (obligatorio). Se devolverá el stock recibido:'); if (!motivo) return;
+    try { await apiPost({ accion: 'compra_anular', id_compra: an.dataset.cpanular, motivo }); toast('Compra anulada y stock devuelto'); await cargarProductos(); await cargarCompras(); } catch (err) { toast(err.message, false); } }
+});
+$('btnPpCancelar').addEventListener('click', () => { compraPago = null; $('formPagoProv').classList.add('hidden'); });
+$('formPagoProv').addEventListener('submit', async e => {
+  e.preventDefault(); if (!compraPago) return;
+  try { const d = await apiPost({ accion: 'pago_proveedor_registrar', id_compra: compraPago.ID, monto: Number($('ppMonto').value), metodo: $('ppMetodo').value, nota: $('ppNota').value });
+    toast('✅ Pago registrado' + (d.estado === 'PAGADA' ? ': compra cancelada por completo' : '. Saldo: ' + moneda(d.saldo))); $('formPagoProv').classList.add('hidden'); compraPago = null; $('ppNota').value = ''; await cargarCompras(); }
+  catch (err) { toast(err.message, false); }
+});
+$('pvBody').addEventListener('click', e => { const b = e.target.closest('[data-pvedit]'); if (b) editarProveedor(b.dataset.pvedit); });
+$('btnPvNuevo').addEventListener('click', limpiarFormProveedor);
+$('formProveedor').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await apiPost({ accion: 'proveedor_guardar', datos: { ID_Proveedor: $('pvID').value, RUC: $('pvRUC').value, Razon_Social: $('pvRazon').value, Contacto: $('pvContacto').value, Telefono: $('pvTel').value, Email: $('pvEmail').value, Direccion: $('pvDir').value, Dias_Credito: $('pvDias').value, Estado: $('pvEstado').value } });
+    toast('✅ Proveedor guardado'); limpiarFormProveedor(); await cargarProveedores(); }
+  catch (err) { toast(err.message, false); }
+});
+
+$('btnLibroCtl').addEventListener('click', () => abrirReporteTipo('libro_control', 'mes'));
+$('btnBalCtl').addEventListener('click', () => abrirReporteTipo('balance_control', 'trim'));
+$('btnRecRet').addEventListener('click', () => abrirReporteTipo('recetas_ret', 'mes'));
+$('btnAuditoria').addEventListener('click', () => abrirReporteTipo('auditoria', 'mes'));
+$('pControl').addEventListener('change', sincronizarControl);
+
 // ===== Inicio =====
+const LIBRO_COD = new URLSearchParams(location.search).get('libro');   // enlace público del Libro de Reclamaciones virtual
 renderTotales();
-if (sesion && sesion.token && sesion.usuario) mostrarApp(); else $('lUsuario').focus();
+if (LIBRO_COD) iniciarLibroPublico(LIBRO_COD);
+else if (sesion && sesion.token && sesion.usuario) mostrarApp(); else $('lUsuario').focus();
 </script>
 </body>
 </html>
