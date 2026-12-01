@@ -206,15 +206,40 @@ body{background:#f3f7f9;color:var(--ink)}
         <div class="pos-search"><label class="search-wrap"><span>⌕</span><input id="buscador" type="search" autocomplete="off" placeholder="Buscar producto, principio activo o código..."></label></div>
         <div class="pos-layout">
           <section class="catalog-panel">
-            <div class="section-heading"><div><h3>Catálogo de productos</h3><p>Selecciona un producto para agregarlo al carrito.</p></div><span id="estado" class="catalog-count">Cargando productos...</span></div>
             <div id="alertas" class="hidden mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm"></div>
-            <div id="productos" class="grid sm:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
+
+            <div id="ayudaBusqueda" class="mb-4 rounded-xl border border-dashed border-slate-300 bg-white/60 px-4 py-3 text-sm text-slate-500 flex flex-wrap items-center justify-between gap-2">
+              <span>🔎 Escribe en el buscador el nombre, principio activo, laboratorio o código del producto. <span id="totalCatalogo" class="text-slate-400"></span></span>
+              <button id="btnVerTodo" type="button" class="text-xs font-semibold text-emerald-700 hover:underline">Ver todo el catálogo</button>
+            </div>
+
+            <div id="resultadosBox" class="hidden mb-4 rounded-xl border bg-white shadow-sm">
+              <div class="flex items-center justify-between gap-2 px-3 py-2 border-b bg-slate-50 rounded-t-xl">
+                <span id="estado" class="text-sm font-semibold text-slate-700">Cargando productos...</span>
+                <button id="btnCerrarResultados" type="button" class="text-xs text-slate-500 hover:text-slate-800">✕ Cerrar (Esc)</button>
+              </div>
+              <div class="overflow-x-auto max-h-[46vh] overflow-y-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-100 text-slate-600 text-left sticky top-0"><tr><th class="py-2 pl-3 pr-2">Código</th><th class="pr-2">Descripción</th><th class="pr-2 text-right">Stock</th><th class="pr-2">Vence</th><th class="pr-2 text-right">Precio</th><th class="pr-3"></th></tr></thead>
+                  <tbody id="productos"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rounded-xl overflow-hidden border border-emerald-700/30 bg-white shadow-sm">
+              <div class="bg-emerald-700 text-white px-4 py-2 flex items-center justify-between gap-2"><b>Relación de productos</b><span id="itemsVenta" class="text-sm font-semibold">0 ítems</span></div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-100 text-slate-600 text-left"><tr><th class="py-2 pl-3 pr-2">Código</th><th class="pr-2">Descripción</th><th class="pr-2 text-center">Cant.</th><th class="pr-2 text-right">Precio</th><th class="pr-3"></th></tr></thead>
+                  <tbody id="carrito"></tbody>
+                </table>
+              </div>
+            </div>
           </section>
 
           <aside class="cart-panel">
-            <div class="cart-heading"><div><span class="eyebrow">NUEVA OPERACIÓN</span><h3>Carrito de venta</h3></div><span class="cart-bag">🛒</span></div>
-            <div id="carrito" class="space-y-2 max-h-[25vh] overflow-y-auto"></div>
-
+            <div class="cart-heading"><div><span class="eyebrow">NUEVA OPERACIÓN</span><h3>Resumen y cobro</h3></div><span class="cart-bag">🛒</span></div>
+            
             <div class="cart-fields">
               <details>
                 <summary class="text-sm font-semibold cursor-pointer">♙ Datos del cliente (opcional)</summary>
@@ -1121,68 +1146,63 @@ function renderEquiv() {
 }
 function abrirEquiv(id) { const p = porId(id); if (!p) return; equivBase = p; $('modalEquiv').classList.remove('hidden'); renderEquiv(); }
 
+let verTodoCatalogo = false, resultadosActuales = [];
+const LIMITE_RESULTADOS = 60, LIMITE_CATALOGO = 200;
+function codigoDe(p) { return String(p.Codigo_Barras || '').trim() || String(p.ID); }
+function limpiarBusqueda() { $('buscador').value = ''; verTodoCatalogo = false; renderProductos(); $('buscador').focus(); }
+// Resultados de búsqueda: aquí se muestra TODA la información del producto; ya en la venta solo se ve código, descripción, cantidad y precio.
 function renderProductos() {
   const q = norm($('buscador').value.trim());
+  const box = $('resultadosBox'), ayuda = $('ayudaBusqueda');
+  $('totalCatalogo').textContent = productos.length ? productos.length + ' productos en el catálogo.' : '';
+  if (!q && !verTodoCatalogo) { box.classList.add('hidden'); ayuda.classList.remove('hidden'); $('productos').innerHTML = ''; resultadosActuales = []; return; }
   const lista = productos.filter(p => !q || [p.Nombre, p.Principio_Activo, p.Laboratorio, p.Concentracion, p.Codigo_Barras].some(v => norm(v).includes(q)));
-  $('estado').textContent = lista.length + ' producto(s)';
+  resultadosActuales = lista;
+  const tope = q ? LIMITE_RESULTADOS : LIMITE_CATALOGO, visibles = lista.slice(0, tope);
+  box.classList.remove('hidden'); ayuda.classList.add('hidden');
+  $('estado').textContent = lista.length + ' producto(s) encontrado(s)' + (lista.length > tope ? ' · mostrando ' + tope + ': escribe más para afinar' : '');
   const eqPorPA = {}; productos.forEach(x => { const k = claveAct(x.Principio_Activo); if (k) eqPorPA[k] = (eqPorPA[k] || 0) + 1; });
 
-  $('productos').innerHTML = lista.map(p => {
-    const stock = Number(p.Stock);
-    const libre = stock - unidadesEnCarrito(p.ID);   // unidades aún disponibles para agregar
-    const dias = diasParaVencer(p.Fecha_Vencimiento);
-    const vencido = dias !== null && dias < 0;
-    const bajo = stock <= stockMin(p);
-    const porVencer = !vencido && dias !== null && dias <= DIAS_POR_VENCER;
-    const u = upc(p);
-    const ring = vencido || bajo ? 'ring-2 ring-red-300' : porVencer ? 'ring-2 ring-amber-300' : '';
-
-    let venc = '';
-    if (vencido) venc = '<span class="text-xs font-semibold text-red-600">VENCIDO ' + esc(String(p.Fecha_Vencimiento).slice(0, 10)) + '</span>';
-    else if (porVencer) venc = '<span class="text-xs font-semibold text-amber-600">⏰ Vence en ' + dias + ' días</span>';
-    else if (p.Fecha_Vencimiento) venc = '<span class="text-xs text-slate-400">Vence ' + esc(String(p.Fecha_Vencimiento).slice(0, 10)) + '</span>';
-
+  $('productos').innerHTML = visibles.length ? visibles.map(p => {
+    const stock = Number(p.Stock), libre = stock - unidadesEnCarrito(p.ID), dias = diasParaVencer(p.Fecha_Vencimiento);
+    const vencido = dias !== null && dias < 0, bajo = stock <= stockMin(p), porVencer = !vencido && dias !== null && dias <= DIAS_POR_VENCER, u = upc(p);
+    let venc = '<span class="text-xs text-slate-400">—</span>';
+    if (vencido) venc = '<span class="text-xs font-bold text-red-600">VENCIDO<br>' + esc(String(p.Fecha_Vencimiento).slice(0, 10)) + '</span>';
+    else if (porVencer) venc = '<span class="text-xs font-semibold text-amber-600">⏰ ' + dias + ' d<br>' + esc(String(p.Fecha_Vencimiento).slice(0, 10)) + '</span>';
+    else if (p.Fecha_Vencimiento) venc = '<span class="text-xs text-slate-500">' + esc(String(p.Fecha_Vencimiento).slice(0, 10)) + '</span>';
     const detalle = [p.Concentracion, p.Presentacion].filter(Boolean).join(' · ');
-    const dis = vencido ? 'disabled' : '';
-    const bCaja = '<button data-add="' + esc(p.ID) + '" data-modo="caja" ' + (vencido || libre < u ? 'disabled' : '') + ' class="btn flex-1 py-2 text-sm">' +
-      (vencido ? 'No vendible' : stock <= 0 ? 'Agotado' : libre < u ? 'Sin stock' : (u > 1 ? '+ Caja' : 'Agregar')) + '</button>';
-    const bUni = fracc(p) ? '<button data-add="' + esc(p.ID) + '" data-modo="unidad" ' + (vencido || libre < 1 ? 'disabled' : '') +
-      ' class="btn flex-1 py-2 text-sm !bg-teal-600 hover:!bg-teal-700 disabled:!bg-slate-300">+ Unidad</button>' : '';
-
-    return '<div class="bg-white rounded-xl shadow-sm p-3 flex flex-col ' + ring + '">' +
-      '<div class="flex items-start justify-between gap-2"><div class="font-semibold leading-tight">' + esc(p.Nombre) + '</div>' +
-        (p.Control ? '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-700 text-white">Controlado ' + esc(p.Control) + '</span>' : conReceta(p) ? '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">Con Receta</span>' : '') + '</div>' +
-      (detalle ? '<div class="text-sm font-medium text-emerald-800">' + esc(detalle) + '</div>' : '') +
-      '<div class="text-sm text-slate-500">' + esc(p.Principio_Activo) + (p.Laboratorio ? ' · ' + esc(p.Laboratorio) : '') + '</div>' +
-      '<div class="text-xs text-slate-400 mb-2">' + [p.Lote ? 'Lote ' + esc(p.Lote) : '', p.Ubicacion ? '📍 ' + esc(p.Ubicacion) : '', esc(p.Codigo_Barras)].filter(Boolean).join(' · ') + '</div>' +
-      '<div class="flex items-end justify-between mt-auto">' +
-        '<div><div class="text-lg font-bold leading-none">' + moneda(p.Precio) + (u > 1 ? ' <span class="text-xs font-normal text-slate-500">caja</span>' : '') + '</div>' +
-        (fracc(p) ? '<div class="text-sm text-slate-600">' + moneda(p.Precio_Unidad) + ' <span class="text-xs text-slate-500">unidad</span></div>' : '') + '</div>' +
-        '<span class="text-xs font-semibold px-2 py-1 rounded-full text-right ' + (bajo ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700') + '">Stock: ' + stockTxt(p) + '</span>' +
-      '</div>' +
-      '<div class="mt-1 mb-2 flex items-center justify-between gap-2 min-h-[1rem]"><span>' + venc +
-        (bajo ? ' <span class="text-xs font-semibold text-red-600">⚠ Stock bajo (mín. ' + stockMin(p) + ')</span>' : '') +
-        (eqPorPA[claveAct(p.Principio_Activo)] > 1 ? ' <button data-equiv="' + esc(p.ID) + '" class="text-xs font-semibold ' + (stock <= 0 || vencido ? 'text-red-600' : 'text-blue-600') + ' hover:underline">⇄ Equivalentes (' + (eqPorPA[claveAct(p.Principio_Activo)] - 1) + ')</button>' : '') + '</span>' +
-        (esAdmin() ? '<span class="ml-auto flex gap-2"><button data-ajustar="' + esc(p.ID) + '" class="text-xs text-emerald-700 hover:underline">📦 Ajustar stock</button><button data-edit="' + esc(p.ID) + '" class="text-xs text-blue-600 hover:underline">✏️ Editar</button></span>' : '') + '</div>' +
-      '<div class="flex gap-2">' + bCaja + bUni + '</div>' +
-    '</div>';
-  }).join('');
+    const badge = p.Control ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-purple-700 text-white align-middle">Controlado ' + esc(p.Control) + '</span>' : conReceta(p) ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-600 text-white align-middle">Con Receta</span>' : '';
+    const bCaja = '<button data-add="' + esc(p.ID) + '" data-modo="caja" ' + (vencido || libre < u ? 'disabled' : '') + ' class="btn px-3 py-1 text-xs">' + (vencido ? 'No vendible' : stock <= 0 ? 'Agotado' : libre < u ? 'Sin stock' : (u > 1 ? '+ Caja' : 'Agregar')) + '</button>';
+    const bUni = fracc(p) ? '<button data-add="' + esc(p.ID) + '" data-modo="unidad" ' + (vencido || libre < 1 ? 'disabled' : '') + ' class="btn px-3 py-1 text-xs !bg-teal-600 hover:!bg-teal-700 disabled:!bg-slate-300">+ Unid.</button>' : '';
+    const eq = eqPorPA[claveAct(p.Principio_Activo)] > 1 ? ' <button data-equiv="' + esc(p.ID) + '" class="text-xs font-semibold ' + (stock <= 0 || vencido ? 'text-red-600' : 'text-blue-600') + ' hover:underline">⇄ Equivalentes (' + (eqPorPA[claveAct(p.Principio_Activo)] - 1) + ')</button>' : '';
+    return '<tr class="border-t align-top hover:bg-emerald-50/40 ' + (vencido ? 'bg-red-50' : '') + '">' +
+      '<td class="py-2 pl-3 pr-2 whitespace-nowrap text-xs text-slate-600">' + esc(codigoDe(p)) + '</td>' +
+      '<td class="py-2 pr-2"><div class="font-semibold leading-tight">' + esc(p.Nombre) + (detalle ? ' <span class="font-medium text-emerald-800">' + esc(detalle) + '</span>' : '') + badge + '</div>' +
+        '<div class="text-xs text-slate-500">' + esc(p.Principio_Activo) + (p.Laboratorio ? ' · ' + esc(p.Laboratorio) : '') + '</div>' +
+        '<div class="text-xs text-slate-400">' + [p.Lote ? 'Lote ' + esc(p.Lote) : '', p.Ubicacion ? '📍 ' + esc(p.Ubicacion) : ''].filter(Boolean).join(' · ') + eq + '</div></td>' +
+      '<td class="py-2 pr-2 text-right whitespace-nowrap"><span class="text-xs font-semibold px-2 py-1 rounded-full ' + (bajo ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700') + '">' + stockTxt(p) + '</span>' + (bajo ? '<div class="text-[10px] text-red-600 mt-0.5">Stock bajo (mín. ' + stockMin(p) + ')</div>' : '') + '</td>' +
+      '<td class="py-2 pr-2 whitespace-nowrap">' + venc + '</td>' +
+      '<td class="py-2 pr-2 text-right whitespace-nowrap"><div class="font-bold">' + moneda(p.Precio) + (u > 1 ? ' <span class="text-xs font-normal text-slate-500">caja</span>' : '') + '</div>' + (fracc(p) ? '<div class="text-xs text-slate-600">' + moneda(p.Precio_Unidad) + ' unid.</div>' : '') + '</td>' +
+      '<td class="py-2 pr-3 text-right whitespace-nowrap"><div class="flex gap-1 justify-end">' + bCaja + bUni + '</div>' +
+        (esAdmin() ? '<div class="mt-1 flex gap-2 justify-end"><button data-ajustar="' + esc(p.ID) + '" class="text-[11px] text-emerald-700 hover:underline">📦 Stock</button><button data-edit="' + esc(p.ID) + '" class="text-[11px] text-blue-600 hover:underline">✏️ Editar</button></div>' : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="py-5 text-center text-slate-400">No se encontraron productos con ese criterio.</td></tr>';
 }
 
 function renderCarrito() {
   const claves = Object.keys(carrito);
+  $('itemsVenta').textContent = claves.length + (claves.length === 1 ? ' ítem' : ' ítems');
+  // La venta muestra solo lo necesario: código, descripción, cantidad y precio
   $('carrito').innerHTML = claves.length ? claves.map(k => {
     const [id, modo] = dividir(k); const p = porId(id); if (!p) return '';
-    const c = carrito[k], sub = precioDe(p, modo) * c;
-    return '<div class="flex items-center gap-2 border-b pb-2">' +
-      '<div class="flex-1 min-w-0"><div class="text-sm font-medium truncate">' + esc(p.Nombre) + (conReceta(p) ? ' <span class="text-[10px] text-red-600 font-bold">RX</span>' : '') + '</div>' +
-      '<div class="text-xs text-slate-500">' + moneda(precioDe(p, modo)) + ' c/' + (modo === 'unidad' ? 'unidad' : (upc(p) > 1 ? 'caja' : 'u')) + '</div></div>' +
-      '<button data-menos="' + esc(k) + '" class="w-7 h-7 rounded bg-slate-200 hover:bg-slate-300 font-bold">−</button>' +
-      '<span class="w-6 text-center text-sm">' + c + '</span>' +
-      '<button data-mas="' + esc(k) + '" class="w-7 h-7 rounded bg-slate-200 hover:bg-slate-300 font-bold">+</button>' +
-      '<span class="w-16 text-right text-sm font-semibold">' + moneda(sub) + '</span>' +
-      '<button data-quitar="' + esc(k) + '" class="text-red-500 hover:text-red-700" title="Quitar">✕</button></div>';
-  }).join('') : '<p class="text-sm text-slate-400 text-center py-4">El carrito está vacío</p>';
+    const c = carrito[k], tipo = modo === 'unidad' ? 'unidad' : (upc(p) > 1 ? 'caja' : 'unid.');
+    return '<tr class="border-t align-middle">' +
+      '<td class="py-2 pl-3 pr-2 whitespace-nowrap text-xs text-slate-600">' + esc(codigoDe(p)) + '</td>' +
+      '<td class="py-2 pr-2"><div class="font-medium leading-tight">' + esc(p.Nombre) + (p.Concentracion ? ' <span class="text-slate-500">' + esc(p.Concentracion) + '</span>' : '') +
+        ' <span class="text-[11px] text-slate-500">(' + tipo + ')</span>' + (conReceta(p) ? ' <span class="text-[10px] text-red-600 font-bold">RX</span>' : '') + '</div></td>' +
+      '<td class="py-2 pr-2 text-center whitespace-nowrap"><button data-menos="' + esc(k) + '" class="w-7 h-7 rounded bg-slate-200 hover:bg-slate-300 font-bold">−</button><span class="inline-block w-9 text-center font-semibold">' + c + '</span><button data-mas="' + esc(k) + '" class="w-7 h-7 rounded bg-slate-200 hover:bg-slate-300 font-bold">+</button></td>' +
+      '<td class="py-2 pr-2 text-right whitespace-nowrap font-medium">' + moneda(precioDe(p, modo)) + '</td>' +
+      '<td class="py-2 pr-3 text-right"><button data-quitar="' + esc(k) + '" class="text-red-500 hover:text-red-700" title="Quitar de la venta">✕</button></td></tr>';
+  }).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Aún no hay productos en la venta. Busca arriba y agrégalos.</td></tr>';
   renderTotales();
 }
 
@@ -1225,6 +1245,7 @@ function agregar(id, modo) {
   const k = id + '|' + modo;
   carrito[k] = (carrito[k] || 0) + 1;
   renderProductos(); renderCarrito();
+  return true;
 }
 function quitarUno(k) {
   if (!carrito[k]) return;
@@ -2553,16 +2574,21 @@ $('btnLimpiarUsuario').addEventListener('click', limpiarFormUsuario);
 $('formUsuario').addEventListener('submit', guardarUsuarioWeb);
 $('listaUsuarios').addEventListener('click', e => { const b = e.target.closest('[data-uedit]'); if (b) editarUsuario(b.dataset.uedit); });
 
+// Enter: lector de código de barras (agrega 1 caja) o, si queda un solo resultado, lo agrega
+function buscadorEnter() {
+  const v = $('buscador').value.trim(); if (!v) return;
+  const exacto = productos.find(p => String(p.Codigo_Barras).trim() === v);
+  if (exacto) { if (agregar(exacto.ID, 'caja')) limpiarBusqueda(); return; }
+  if (resultadosActuales.length === 1) { if (agregar(resultadosActuales[0].ID, 'caja')) limpiarBusqueda(); return; }
+  if (resultadosActuales.length > 1) toast('Hay ' + resultadosActuales.length + ' coincidencias: elige el producto de la lista', false);
+}
 $('buscador').addEventListener('input', renderProductos);
-$('buscador').addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
-  const v = e.target.value.trim(); if (!v) return;
-  const exacto = productos.find(p => String(p.Codigo_Barras).trim() === v); // lector de código de barras: agrega 1 caja/unidad
-  if (exacto) { agregar(exacto.ID, 'caja'); e.target.value = ''; renderProductos(); }
-});
+$('buscador').addEventListener('keydown', e => { if (e.key === 'Enter') buscadorEnter(); else if (e.key === 'Escape') limpiarBusqueda(); });
+$('btnVerTodo').addEventListener('click', () => { verTodoCatalogo = true; renderProductos(); });
+$('btnCerrarResultados').addEventListener('click', limpiarBusqueda);
 $('productos').addEventListener('click', e => {
   const eq = e.target.closest('[data-equiv]'); if (eq) return abrirEquiv(eq.dataset.equiv);
-  const b = e.target.closest('[data-add]'); if (b) return agregar(b.dataset.add, b.dataset.modo);
+  const b = e.target.closest('[data-add]'); if (b) { if (agregar(b.dataset.add, b.dataset.modo)) limpiarBusqueda(); return; }
   const aj = e.target.closest('[data-ajustar]'); if (aj && esAdmin()) return abrirInventario('mov', aj.dataset.ajustar);
   const ed = e.target.closest('[data-edit]'); if (ed && esAdmin()) abrirModal(ed.dataset.edit);
 });
