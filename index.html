@@ -25,6 +25,7 @@ if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){if(k.in
 #saHost{position:fixed;inset:0;z-index:60;overflow:auto;background:#f4f7f8}
 .welcome-actions{position:relative;z-index:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dashboard-welcome .logout-btn{margin-left:0;background:#ffffff1c;color:#fff;border:1px solid #ffffff55}.dashboard-welcome .logout-btn:hover{background:#ffffff33}
 .pos-search{position:sticky;top:0;z-index:6;background:#f3f7f9;padding:2px 0 14px;margin:-4px 0 4px}.pos-search .search-wrap{width:100%;max-width:none;min-width:0;height:46px;background:#fff;box-shadow:0 3px 12px #123b4b12}.pos-search .search-wrap input{font-size:14px}
+.pos-layout{display:block!important;grid-template-columns:none!important}.catalog-panel{width:100%;max-width:none}
 </style>
 
 <style>
@@ -216,6 +217,7 @@ body{background:#f3f7f9;color:var(--ink)}
             <button type="button" data-atajo="info" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F4] Info producto</button>
             <button type="button" data-atajo="ventas" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F6] Mis ventas</button>
             <button type="button" data-atajo="cliente" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F8] Cliente</button>
+            <button type="button" data-atajo="cobrar" class="rounded border border-emerald-600 bg-emerald-50 px-2 py-1 font-semibold text-emerald-800 hover:bg-emerald-100">[F9] Cobrar</button>
             <button type="button" data-atajo="esc" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-slate-100">[Esc] Cerrar</button>
           </div>
         </div>
@@ -252,40 +254,13 @@ body{background:#f3f7f9;color:var(--ink)}
                 </table>
               </div>
             </div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3 shadow-sm">
+              <button id="btnVaciar" type="button" class="text-sm text-slate-500 hover:text-red-600">Vaciar venta</button>
+              <div class="flex items-center gap-4"><div class="text-right text-sm text-slate-500">Total a cobrar<div id="totalAccion" class="text-2xl font-extrabold text-slate-900">S/ 0.00</div></div><button id="btnAbrirCobro" type="button" disabled class="btn px-6 py-3 text-lg">Cobrar [F9]</button></div>
+            </div>
           </section>
 
-          <aside class="cart-panel">
-            <div class="cart-heading"><div><span class="eyebrow">NUEVA OPERACIÓN</span><h3>Resumen y cobro</h3></div><span class="cart-bag">🛒</span></div>
-            
-            <div class="cart-fields">
-              <details>
-                <summary class="text-sm font-semibold cursor-pointer">♙ Datos del cliente (opcional)</summary>
-                <div class="flex gap-2 mt-2"><input id="cBuscar" class="inp" placeholder="Buscar cliente por DNI o nombre"><button id="btnElegirCliente" type="button" class="btn px-3 text-sm">Buscar</button></div>
-                <div class="mt-2 space-y-2">
-                  <input id="cDoc" inputmode="numeric" maxlength="11" placeholder="DNI / RUC" class="inp">
-                  <input id="cNombre" placeholder="Nombre o razón social" class="inp">
-                  <input id="cTelefono" placeholder="Teléfono" class="inp">
-                  <input id="cDireccion" placeholder="Dirección" class="inp">
-                </div>
-              </details>
-              <div><div class="lbl mb-1">Descuento</div><div class="flex gap-2"><select id="dTipo" class="inp !w-28"><option value="monto">S/ monto</option><option value="porcentaje">% porc.</option></select><input id="dValor" type="number" min="0" step="0.01" placeholder="0" class="inp"></div></div>
-              <label class="lbl">Método de pago<select id="metodoPago" class="inp mt-1"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Tarjeta</option><option>Transferencia</option><option>Crédito</option></select></label>
-              <div id="filaEfectivo" class="space-y-1"><label class="lbl">Monto recibido (S/)<input id="recibido" type="number" min="0" step="0.01" placeholder="0.00" class="inp mt-1"></label><div class="flex justify-between text-sm"><span>Vuelto</span><b id="vuelto">S/ 0.00</b></div></div>
-              <div id="filaCredito" class="hidden space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-2">
-                <div class="text-xs font-bold text-amber-800">Venta a crédito · requiere DNI/RUC y nombre del cliente</div>
-                <div class="grid grid-cols-2 gap-2">
-                  <label class="lbl">Pago inicial (S/)<input id="crInicial" type="number" min="0" step="0.01" placeholder="0.00" class="inp mt-1"></label>
-                  <label class="lbl">Método del inicial<select id="crMetodo" class="inp mt-1"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Tarjeta</option><option>Transferencia</option></select></label>
-                  <label class="lbl">Vence en (días)<input id="crDias" type="number" min="1" max="365" step="1" class="inp mt-1"></label>
-                  <div class="text-sm self-end">Saldo a crédito: <b id="crSaldo">S/ 0.00</b></div>
-                </div>
-              </div>
-              <div class="text-sm space-y-2 border-t pt-3"><div class="flex justify-between"><span>Subtotal</span><span id="subtotal">S/ 0.00</span></div><div class="flex justify-between text-red-600"><span>Descuento</span><span id="descMonto">- S/ 0.00</span></div><div class="flex justify-between text-xl font-extrabold text-slate-900 pt-1"><span>Total</span><span id="total">S/ 0.00</span></div></div>
-              <label class="flex items-center gap-2 text-xs text-slate-600"><input id="chkBoleta" type="checkbox" checked class="w-4 h-4"> Imprimir boleta interna al cobrar</label>
-              <button id="btnCobrar" disabled class="btn w-full py-3 text-lg">Cobrar venta</button>
-              <button id="btnVaciar" class="w-full text-sm text-slate-500 hover:text-red-600 py-1">Vaciar carrito</button>
-            </div>
-          </aside>
+          
         </div>
       </main>
     </div>
@@ -858,6 +833,41 @@ body{background:#f3f7f9;color:var(--ink)}
   </div>
 </div>
 
+<!-- ===== Resumen y cobro (se abre con «Cobrar» o F9) ===== -->
+<div id="modalCobro" class="hidden fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[95vh] overflow-y-auto">
+    <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between"><div><div class="text-[11px] tracking-widest opacity-80">NUEVA OPERACIÓN</div><div class="font-semibold">Resumen y cobro</div></div><button id="btnCerrarCobro" type="button" class="text-white/80 hover:text-white text-lg leading-none" title="Cerrar (Esc)">✕</button></div>
+    <div class="cart-fields p-5">
+              <details>
+                <summary class="text-sm font-semibold cursor-pointer">♙ Datos del cliente (opcional)</summary>
+                <div class="flex gap-2 mt-2"><input id="cBuscar" class="inp" placeholder="Buscar cliente por DNI o nombre"><button id="btnElegirCliente" type="button" class="btn px-3 text-sm">Buscar</button></div>
+                <div class="mt-2 space-y-2">
+                  <input id="cDoc" inputmode="numeric" maxlength="11" placeholder="DNI / RUC" class="inp">
+                  <input id="cNombre" placeholder="Nombre o razón social" class="inp">
+                  <input id="cTelefono" placeholder="Teléfono" class="inp">
+                  <input id="cDireccion" placeholder="Dirección" class="inp">
+                </div>
+              </details>
+              <div><div class="lbl mb-1">Descuento</div><div class="flex gap-2"><select id="dTipo" class="inp !w-28"><option value="monto">S/ monto</option><option value="porcentaje">% porc.</option></select><input id="dValor" type="number" min="0" step="0.01" placeholder="0" class="inp"></div></div>
+              <label class="lbl">Método de pago<select id="metodoPago" class="inp mt-1"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Tarjeta</option><option>Transferencia</option><option>Crédito</option></select></label>
+              <div id="filaEfectivo" class="space-y-1"><label class="lbl">Monto recibido (S/)<input id="recibido" type="number" min="0" step="0.01" placeholder="0.00" class="inp mt-1"></label><div class="flex justify-between text-sm"><span>Vuelto</span><b id="vuelto">S/ 0.00</b></div></div>
+              <div id="filaCredito" class="hidden space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-2">
+                <div class="text-xs font-bold text-amber-800">Venta a crédito · requiere DNI/RUC y nombre del cliente</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="lbl">Pago inicial (S/)<input id="crInicial" type="number" min="0" step="0.01" placeholder="0.00" class="inp mt-1"></label>
+                  <label class="lbl">Método del inicial<select id="crMetodo" class="inp mt-1"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Tarjeta</option><option>Transferencia</option></select></label>
+                  <label class="lbl">Vence en (días)<input id="crDias" type="number" min="1" max="365" step="1" class="inp mt-1"></label>
+                  <div class="text-sm self-end">Saldo a crédito: <b id="crSaldo">S/ 0.00</b></div>
+                </div>
+              </div>
+              <div class="text-sm space-y-2 border-t pt-3"><div class="flex justify-between"><span>Subtotal</span><span id="subtotal">S/ 0.00</span></div><div class="flex justify-between text-red-600"><span>Descuento</span><span id="descMonto">- S/ 0.00</span></div><div class="flex justify-between text-xl font-extrabold text-slate-900 pt-1"><span>Total</span><span id="total">S/ 0.00</span></div></div>
+              <label class="flex items-center gap-2 text-xs text-slate-600"><input id="chkBoleta" type="checkbox" checked class="w-4 h-4"> Imprimir boleta interna al cobrar</label>
+              <button id="btnCobrar" disabled class="btn w-full py-3 text-lg">Cobrar venta</button>
+              
+            </div>
+  </div>
+</div>
+
 <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 hidden px-5 py-3 rounded-lg shadow-lg text-white font-medium z-50 max-w-[90vw]"></div>
 
 <script>
@@ -1018,7 +1028,7 @@ function pedirCambioClave(forzado) {
 function cerrarSesion(msg) {
   sesion = null; carrito = {}; productos = []; config = Object.assign({}, CONFIG_INICIAL); aplicarMarca();
   try { sessionStorage.removeItem('sesion'); } catch (e) {}
-  ['modal', 'modalUsuarios', 'modalInv', 'modalVentas', 'modalCaja', 'modalClientes', 'modalReportes', 'modalAlertas', 'modalEquiv', 'modalCreditos', 'modalTurnos', 'modalConfig', 'modalMant', 'modalConteo', 'modalReclamos', 'modalCompras', 'modalCliente', 'modalInfoProd'].forEach(id => $(id).classList.add('hidden'));
+  ['modal', 'modalUsuarios', 'modalInv', 'modalVentas', 'modalCaja', 'modalClientes', 'modalReportes', 'modalAlertas', 'modalEquiv', 'modalCreditos', 'modalTurnos', 'modalConfig', 'modalMant', 'modalConteo', 'modalReclamos', 'modalCompras', 'modalCliente', 'modalInfoProd', 'modalCobro'].forEach(id => $(id).classList.add('hidden'));
   $('app').classList.add('hidden');
   if ($('modalClave')) $('modalClave').remove();
   $('login').classList.remove('hidden');
@@ -1310,6 +1320,7 @@ function renderTotales() {
   $('vuelto').className = falta ? 'text-red-600' : '';
   const hay = Object.keys(carrito).length > 0;
   $('btnCobrar').disabled = !hay || cobrando || falta || (credito && t.total > 0 && (Number($('crInicial').value) || 0) >= t.total);
+  $('totalAccion').textContent = moneda(t.total); $('btnAbrirCobro').disabled = !hay || cobrando;
   $('btnCobrar').textContent = cobrando ? 'Procesando...' : 'Cobrar ' + (hay ? moneda(t.total) : '');
 }
 
@@ -1433,6 +1444,7 @@ async function cobrar() {
     if ($('chkBoleta').checked && data.boleta) imprimirBoleta(data.boleta);
     carrito = {};
     ['buscador', 'cDoc', 'cNombre', 'cTelefono', 'cDireccion', 'dValor', 'recibido', 'crInicial', 'crDias'].forEach(id => $(id).value = '');
+    cerrarCobro();
     actualizarBarraCliente(); if (pedirClienteSiempre()) abrirIdentificar();   // siguiente cliente
   } catch (err) {
     toast('No se pudo cobrar: ' + err.message, false);
@@ -2734,6 +2746,12 @@ function moverSeleccion(d) {
   selIdx = Math.max(0, Math.min(n - 1, selIdx + d)); renderProductos();
   const tr = document.querySelector('#productos tr.fila-sel'); if (tr && tr.scrollIntoView) tr.scrollIntoView({ block: 'nearest' });
 }
+function abrirCobro() {
+  if (!Object.keys(carrito).length) return toast('Agrega productos a la venta para cobrar', false);
+  $('modalCobro').classList.remove('hidden'); renderTotales();
+  ($('metodoPago').value === 'Efectivo' ? $('recibido') : $('metodoPago')).focus();
+}
+function cerrarCobro() { $('modalCobro').classList.add('hidden'); $('buscador').focus(); }
 function seleccionado() { return resultadosActuales[selIdx] || null; }
 function ejecutarAtajo(a) {
   const p = seleccionado();
@@ -2743,6 +2761,7 @@ function ejecutarAtajo(a) {
   else if (a === 'info') { if (p) abrirInfoProducto(p.ID); else toast('Busca y elige un producto para ver su información', false); }
   else if (a === 'ventas') $('btnVentas').click();
   else if (a === 'cliente') abrirIdentificar();
+  else if (a === 'cobrar') abrirCobro();
   else if (a === 'esc') limpiarBusqueda();
 }
 const hayModalAbierto = () => !!document.querySelector('.fixed.inset-0:not(.hidden)');
@@ -2754,12 +2773,16 @@ $('buscador').addEventListener('keydown', e => {
   else if (e.key === 'Escape') limpiarBusqueda();
 });
 document.addEventListener('keydown', e => {
-  const mapa = { F2: 'fracc', F3: 'sust', F4: 'info', F6: 'ventas', F8: 'cliente' };
+  const mapa = { F2: 'fracc', F3: 'sust', F4: 'info', F6: 'ventas', F8: 'cliente', F9: 'cobrar' };
   if (!mapa[e.key] || $('app').classList.contains('hidden') || hayModalAbierto()) return;
   e.preventDefault(); ejecutarAtajo(mapa[e.key]);
 });
 $('atajos').addEventListener('click', e => { const b = e.target.closest('[data-atajo]'); if (b) ejecutarAtajo(b.dataset.atajo); });
 $('btnIdentificar').addEventListener('click', abrirIdentificar);
+$('btnAbrirCobro').addEventListener('click', abrirCobro);
+$('btnCerrarCobro').addEventListener('click', cerrarCobro);
+$('modalCobro').addEventListener('keydown', e => { if (e.key === 'Escape') cerrarCobro(); });
+$('recibido').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('btnCobrar').disabled) $('btnCobrar').click(); } });
 $('btnVerTodo').addEventListener('click', () => { verTodoCatalogo = true; renderProductos(); });
 $('btnCerrarResultados').addEventListener('click', limpiarBusqueda);
 $('sustitutos').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b && agregar(b.dataset.add, b.dataset.modo)) limpiarBusqueda(); });
