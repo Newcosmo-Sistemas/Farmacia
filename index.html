@@ -237,12 +237,12 @@ body{background:#f3f7f9;color:var(--ink)}
               </div>
               <div class="overflow-x-auto max-h-[52vh] overflow-y-auto">
                 <table class="w-full text-[15px]">
-                  <thead class="bg-slate-100 text-slate-600 text-left sticky top-0"><tr><th class="py-2 pl-3 pr-2">Código</th><th class="pr-2">Descripción</th><th class="pr-2">Unidad</th><th class="pr-2 text-right">Stock</th><th class="pr-2">Vence</th><th class="pr-2 text-right">Precio S/</th><th class="pr-3"></th></tr></thead>
+                  <thead class="bg-slate-100 text-slate-600 text-left sticky top-0"><tr><th class="py-2 pl-3 pr-2">Código</th><th class="pr-2">Descripción</th><th class="pr-2 text-center">Cant.</th><th class="pr-2 text-right">Precio S/</th><th class="pr-2 text-right">Total S/</th><th class="pr-3"></th></tr></thead>
                   <tbody id="productos"></tbody>
                 </table>
               </div>
               <div id="sustBox" class="hidden border-t"><div class="bg-emerald-700 text-white px-3 py-1.5 text-sm font-semibold flex items-center justify-between"><span>Productos sustitutos <span id="sustDe" class="font-normal opacity-80"></span></span><span class="text-xs font-normal opacity-80">[F3] ver todos</span></div>
-                <div class="overflow-x-auto max-h-[24vh] overflow-y-auto"><table class="w-full text-sm"><thead class="bg-slate-100 text-slate-600 text-left"><tr><th class="py-1 pl-3 pr-2">Código</th><th class="pr-2">Descripción</th><th class="pr-2">Unidad</th><th class="pr-2 text-right">Stock</th><th class="pr-2 text-right">Precio S/</th><th class="pr-3"></th></tr></thead><tbody id="sustitutos"></tbody></table></div></div>
+                <div class="overflow-x-auto max-h-[24vh] overflow-y-auto"><table class="w-full text-sm"><thead class="bg-slate-100 text-slate-600 text-left"><tr><th class="py-1 pl-3 pr-2">Código</th><th class="pr-2">Descripción</th><th class="pr-2 text-center">Cant.</th><th class="pr-2 text-right">Precio S/</th><th class="pr-2 text-right">Total S/</th><th class="pr-3"></th></tr></thead><tbody id="sustitutos"></tbody></table></div></div>
             </div>
 
             <div class="rounded-xl overflow-hidden border border-emerald-700/30 bg-white shadow-sm">
@@ -1204,12 +1204,33 @@ function renderEquiv() {
 }
 function abrirEquiv(id) { const p = porId(id); if (!p) return; equivBase = p; $('modalEquiv').classList.remove('hidden'); renderEquiv(); }
 
-let verTodoCatalogo = false, resultadosActuales = [], selIdx = 0;
+let verTodoCatalogo = false, resultadosActuales = [], selIdx = 0, cantRes = {};
 const LIMITE_RESULTADOS = 60, LIMITE_CATALOGO = 200;
 function codigoDe(p) { return String(p.Codigo_Barras || '').trim() || String(p.ID); }
 const unidadTxt = p => (upc(p) > 1 ? 'CJA ' + upc(p) + ' UND' : 'UND') + (p.Presentacion ? ' · ' + p.Presentacion : '');
-function limpiarBusqueda() { $('buscador').value = ''; verTodoCatalogo = false; selIdx = 0; renderProductos(); $('buscador').focus(); }
-// Resultados de búsqueda: aquí se muestra TODA la información del producto; ya en la venta solo se ve código, descripción, cantidad, precio y total.
+function cantidadFila(id) { return Math.max(1, parseInt(cantRes[String(id)]) || 1); }
+function limpiarBusqueda() { $('buscador').value = ''; verTodoCatalogo = false; selIdx = 0; cantRes = {}; renderProductos(); $('buscador').focus(); }
+// Cantidad escrita en una fila de resultados: actualiza el total sin volver a dibujar la tabla
+function cambiarCantidadFila(id, valor) {
+  cantRes[String(id)] = valor; const p = porId(id); if (!p) return;
+  document.querySelectorAll('[data-tres="' + id + '"]').forEach(td => { td.textContent = moneda(Number(p.Precio) * cantidadFila(id)); });
+}
+// Fila de producto con las mismas columnas que la venta: código, descripción, cantidad, precio y total (el detalle está en F4)
+function filaProducto(p, opts) {
+  const dias = diasParaVencer(p.Fecha_Vencimiento), vencido = dias !== null && dias < 0, stock = Number(p.Stock), libre = stock - unidadesEnCarrito(p.ID), u = upc(p), agotado = stock <= 0;
+  const tags = (p.Control ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-purple-700 text-white align-middle">CTRL ' + esc(p.Control) + '</span>' : conReceta(p) ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-600 text-white align-middle">RX</span>' : '') +
+    (vencido ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 align-middle">VENCIDO</span>' : agotado ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 align-middle">AGOTADO</span>' : '');
+  const bloqueado = vencido || libre < u, cant = cantidadFila(p.ID);
+  const clase = (opts.sel ? 'fila-sel bg-sky-100 outline outline-2 outline-sky-400 -outline-offset-2 ' : vencido ? 'bg-red-50 ' : opts.sust ? '' : 'hover:bg-emerald-50/40 ') + (bloqueado ? 'opacity-60' : '');
+  return '<tr ' + (opts.idx !== undefined ? 'data-fila="' + opts.idx + '" ' : '') + 'class="border-t cursor-pointer ' + clase + '">' +
+    '<td class="py-2 pl-3 pr-2 whitespace-nowrap text-xs text-slate-600 w-24">' + esc(codigoDe(p)) + '</td>' +
+    '<td class="py-2 pr-2"><span class="font-semibold">' + esc(p.Nombre) + '</span>' + (p.Concentracion ? ' <span class="font-medium text-emerald-800">' + esc(p.Concentracion) + '</span>' : '') + tags + '</td>' +
+    '<td class="py-2 pr-2 text-center whitespace-nowrap w-24"><input type="number" min="1" step="1" data-qres="' + esc(p.ID) + '" value="' + cant + '" class="w-16 text-center font-semibold border rounded py-0.5" aria-label="Cantidad"></td>' +
+    '<td class="py-2 pr-2 text-right whitespace-nowrap w-28">' + moneda(p.Precio) + '</td>' +
+    '<td class="py-2 pr-2 text-right whitespace-nowrap w-28 font-semibold" data-tres="' + esc(p.ID) + '">' + moneda(Number(p.Precio) * cant) + '</td>' +
+    '<td class="py-2 pr-3 text-right w-12"><button data-add="' + esc(p.ID) + '" data-modo="caja" ' + (bloqueado ? 'disabled' : '') + ' class="btn px-3 py-1 text-xs" title="' + (vencido ? 'Producto vencido' : agotado ? 'Sin stock' : 'Agregar a la venta (Enter)') + '">+</button></td></tr>';
+}
+// Resultados de búsqueda. El detalle completo (stock, laboratorio, lote, vencimiento…) se ve con F4.
 function renderProductos() {
   const q = norm($('buscador').value.trim());
   const box = $('resultadosBox'), ayuda = $('ayudaBusqueda');
@@ -1220,34 +1241,9 @@ function renderProductos() {
   const tope = q ? LIMITE_RESULTADOS : LIMITE_CATALOGO, visibles = lista.slice(0, tope);
   if (selIdx >= visibles.length) selIdx = Math.max(0, visibles.length - 1);
   box.classList.remove('hidden'); ayuda.classList.add('hidden');
-  $('estado').textContent = lista.length + ' producto(s) encontrado(s)' + (lista.length > tope ? ' · mostrando ' + tope + ': escribe más para afinar' : '') + (lista.length ? ' · ↑↓ para elegir, Enter para agregar' : '');
-  const eqPorPA = {}; productos.forEach(x => { const k = claveAct(x.Principio_Activo); if (k) eqPorPA[k] = (eqPorPA[k] || 0) + 1; });
-
-  $('productos').innerHTML = visibles.length ? visibles.map((p, idx) => {
-    const stock = Number(p.Stock), libre = stock - unidadesEnCarrito(p.ID), dias = diasParaVencer(p.Fecha_Vencimiento);
-    const vencido = dias !== null && dias < 0, bajo = stock <= stockMin(p), porVencer = !vencido && dias !== null && dias <= DIAS_POR_VENCER, u = upc(p);
-    let venc = '<span class="text-xs text-slate-400">—</span>';
-    if (vencido) venc = '<span class="text-xs font-bold text-red-600">VENCIDO<br>' + esc(String(p.Fecha_Vencimiento).slice(0, 10)) + '</span>';
-    else if (porVencer) venc = '<span class="text-xs font-semibold text-amber-600">⏰ ' + dias + ' d<br>' + esc(String(p.Fecha_Vencimiento).slice(0, 10)) + '</span>';
-    else if (p.Fecha_Vencimiento) venc = '<span class="text-xs text-slate-500">' + esc(String(p.Fecha_Vencimiento).slice(0, 10)) + '</span>';
-    const detalle = [p.Concentracion, p.Presentacion].filter(Boolean).join(' · ');
-    const badge = p.Control ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-purple-700 text-white align-middle">Controlado ' + esc(p.Control) + '</span>' : conReceta(p) ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-600 text-white align-middle">Con Receta</span>' : '';
-    const bCaja = '<button data-add="' + esc(p.ID) + '" data-modo="caja" ' + (vencido || libre < u ? 'disabled' : '') + ' class="btn px-3 py-1 text-xs">' + (vencido ? 'No vendible' : stock <= 0 ? 'Agotado' : libre < u ? 'Sin stock' : (u > 1 ? '+ Caja' : 'Agregar')) + '</button>';
-    const bUni = fracc(p) ? '<button data-add="' + esc(p.ID) + '" data-modo="unidad" ' + (vencido || libre < 1 ? 'disabled' : '') + ' class="btn px-3 py-1 text-xs !bg-teal-600 hover:!bg-teal-700 disabled:!bg-slate-300">+ Unid.</button>' : '';
-    const eq = eqPorPA[claveAct(p.Principio_Activo)] > 1 ? ' <button data-equiv="' + esc(p.ID) + '" class="text-xs font-semibold ' + (stock <= 0 || vencido ? 'text-red-600' : 'text-blue-600') + ' hover:underline">⇄ Equivalentes (' + (eqPorPA[claveAct(p.Principio_Activo)] - 1) + ')</button>' : '';
-    const sel = idx === selIdx;
-    return '<tr data-fila="' + idx + '" class="border-t align-top cursor-pointer ' + (sel ? 'fila-sel bg-sky-100 outline outline-2 outline-sky-400 -outline-offset-2' : vencido ? 'bg-red-50' : 'hover:bg-emerald-50/40') + '">' +
-      '<td class="py-2 pl-3 pr-2 whitespace-nowrap text-xs text-slate-600">' + esc(codigoDe(p)) + '</td>' +
-      '<td class="py-2 pr-2"><div class="font-semibold leading-tight">' + esc(p.Nombre) + (detalle ? ' <span class="font-medium text-emerald-800">' + esc(detalle) + '</span>' : '') + badge + '</div>' +
-        '<div class="text-xs text-slate-500">' + esc(p.Principio_Activo) + (p.Laboratorio ? ' · ' + esc(p.Laboratorio) : '') + '</div>' +
-        '<div class="text-xs text-slate-400">' + [p.Lote ? 'Lote ' + esc(p.Lote) : '', p.Ubicacion ? '📍 ' + esc(p.Ubicacion) : ''].filter(Boolean).join(' · ') + eq + '</div></td>' +
-      '<td class="py-2 pr-2 whitespace-nowrap text-xs text-slate-600">' + esc(unidadTxt(p)) + '</td>' +
-      '<td class="py-2 pr-2 text-right whitespace-nowrap"><span class="text-xs font-semibold px-2 py-1 rounded-full ' + (bajo ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700') + '">' + stockTxt(p) + '</span>' + (bajo ? '<div class="text-[10px] text-red-600 mt-0.5">Stock bajo (mín. ' + stockMin(p) + ')</div>' : '') + '</td>' +
-      '<td class="py-2 pr-2 whitespace-nowrap">' + venc + '</td>' +
-      '<td class="py-2 pr-2 text-right whitespace-nowrap"><div class="font-bold">' + moneda(p.Precio) + (u > 1 ? ' <span class="text-xs font-normal text-slate-500">caja</span>' : '') + '</div>' + (fracc(p) ? '<div class="text-xs text-slate-600">' + moneda(p.Precio_Unidad) + ' unid.</div>' : '') + '</td>' +
-      '<td class="py-2 pr-3 text-right whitespace-nowrap"><div class="flex gap-1 justify-end">' + bCaja + bUni + '</div>' +
-        (esAdmin() ? '<div class="mt-1 flex gap-2 justify-end"><button data-ajustar="' + esc(p.ID) + '" class="text-[11px] text-emerald-700 hover:underline">📦 Stock</button><button data-edit="' + esc(p.ID) + '" class="text-[11px] text-blue-600 hover:underline">✏️ Editar</button></div>' : '') + '</td></tr>';
-  }).join('') : '<tr><td colspan="7" class="py-5 text-center text-slate-400">No se encontraron productos con ese criterio.</td></tr>';
+  $('estado').textContent = lista.length + ' producto(s) encontrado(s)' + (lista.length > tope ? ' · mostrando ' + tope + ': escribe más para afinar' : '') + (lista.length ? ' · ↑↓ elegir · Enter agregar · F4 detalle' : '');
+  $('productos').innerHTML = visibles.length ? visibles.map((p, idx) => filaProducto(p, { idx, sel: idx === selIdx })).join('')
+    : '<tr><td colspan="6" class="py-5 text-center text-slate-400">No se encontraron productos con ese criterio.</td></tr>';
   renderSustitutos();
 }
 // Productos sustitutos del producto seleccionado (mismo principio activo y concentración)
@@ -1257,12 +1253,7 @@ function renderSustitutos() {
   const lista = equivalentesDe(p).mismos.slice(0, 8);
   if (!lista.length) { box.classList.add('hidden'); return; }
   $('sustDe').textContent = '· de ' + p.Nombre;
-  $('sustitutos').innerHTML = lista.map(q => {
-    const dias = diasParaVencer(q.Fecha_Vencimiento), vencido = dias !== null && dias < 0, libre = Number(q.Stock) - unidadesEnCarrito(q.ID), u = upc(q);
-    return '<tr class="border-t"><td class="py-1.5 pl-3 pr-2 whitespace-nowrap text-xs text-slate-600">' + esc(codigoDe(q)) + '</td><td class="pr-2">' + esc(q.Nombre) + (q.Concentracion ? ' <span class="text-emerald-800">' + esc(q.Concentracion) + '</span>' : '') + '<div class="text-xs text-slate-400">' + esc(q.Laboratorio || '') + '</div></td>' +
-      '<td class="pr-2 text-xs whitespace-nowrap">' + esc(unidadTxt(q)) + '</td><td class="pr-2 text-right whitespace-nowrap">' + esc(stockTxt(q)) + '</td><td class="pr-2 text-right whitespace-nowrap font-semibold">' + moneda(q.Precio) + '</td>' +
-      '<td class="pr-3 text-right"><button data-add="' + esc(q.ID) + '" data-modo="caja" ' + (vencido || libre < u ? 'disabled' : '') + ' class="btn px-3 py-1 text-xs">' + (vencido ? 'Vencido' : libre < u ? 'Sin stock' : 'Agregar') + '</button></td></tr>';
-  }).join('');
+  $('sustitutos').innerHTML = lista.map(q => filaProducto(q, { sust: true })).join('');
   box.classList.remove('hidden');
 }
 
@@ -1325,14 +1316,16 @@ function renderTotales() {
 }
 
 // ===== Carrito =====
-function agregar(id, modo) {
+function agregar(id, modo, n) {
+  n = n === undefined ? 1 : n;
   const p = porId(id); if (!p) return;
+  if (!Number.isInteger(n) || n < 1) return toast('Cantidad inválida', false);
   const dias = diasParaVencer(p.Fecha_Vencimiento);
   if (dias !== null && dias < 0) return toast('Producto vencido, no se puede vender', false);
   if (modo === 'unidad' && !fracc(p)) return toast('Este producto no se vende por unidad', false);
-  if (unidadesEnCarrito(id) + unidadesDe(p, modo, 1) > Number(p.Stock)) return toast('Stock insuficiente para ' + p.Nombre, false);
+  if (unidadesEnCarrito(id) + unidadesDe(p, modo, n) > Number(p.Stock)) return toast('Stock insuficiente para ' + p.Nombre + (n > 1 ? ' (pediste ' + n + ')' : ''), false);
   const k = id + '|' + modo;
-  carrito[k] = (carrito[k] || 0) + 1;
+  carrito[k] = (carrito[k] || 0) + n;
   renderProductos(); renderCarrito();
   return true;
 }
@@ -2621,7 +2614,8 @@ function abrirInfoProducto(id) {
     '<table class="w-full text-sm">' + fila('Código', codigoDe(p)) + fila('Descripción', [p.Nombre, p.Concentracion, p.Presentacion].filter(Boolean).join(' ')) + fila('Laboratorio', p.Laboratorio) + fila('Unidad', unidadTxt(p)) +
     fila('Stock', stockTxt(p)) + fila('Precio venta', moneda(p.Precio) + (upc(p) > 1 ? ' por caja' : '') + (fracc(p) ? ' · ' + moneda(p.Precio_Unidad) + ' por unidad' : '')) + fila('Principio activo', p.Principio_Activo) +
     fila('Lote', p.Lote) + fila('Vencimiento', venc) + fila('Ubicación', p.Ubicacion) + fila('Receta', p.Control ? 'Producto controlado ' + p.Control : conReceta(p) ? 'Requiere receta médica' : 'Venta libre') +
-    fila('Sustitutos', eq.mismos.length ? eq.mismos.length + ' con el mismo principio activo y concentración' : 'Sin sustitutos registrados') + '</table>';
+    fila('Sustitutos', eq.mismos.length ? eq.mismos.length + ' con el mismo principio activo y concentración' : 'Sin sustitutos registrados') + '</table>' +
+    (esAdmin() ? '<div class="flex flex-wrap gap-2 pt-1"><button type="button" data-infoajustar="' + esc(p.ID) + '" class="btn px-3 py-1.5 text-xs !bg-teal-600">📦 Ajustar stock</button><button type="button" data-infoedit="' + esc(p.ID) + '" class="btn px-3 py-1.5 text-xs">✏️ Editar producto</button></div>' : '');
   $('modalInfoProd').classList.remove('hidden');
 }
 
@@ -2739,7 +2733,7 @@ function buscadorEnter(modo) {
   const exacto = productos.find(p => String(p.Codigo_Barras).trim() === v);
   const p = exacto || resultadosActuales[selIdx];
   if (!p) return toast('No hay un producto seleccionado', false);
-  if (agregar(p.ID, modo)) limpiarBusqueda();
+  if (agregar(p.ID, modo, cantidadFila(p.ID))) limpiarBusqueda();
 }
 function moverSeleccion(d) {
   const n = Math.min(resultadosActuales.length, $('buscador').value.trim() ? LIMITE_RESULTADOS : LIMITE_CATALOGO); if (!n) return;
@@ -2785,13 +2779,21 @@ $('modalCobro').addEventListener('keydown', e => { if (e.key === 'Escape') cerra
 $('recibido').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('btnCobrar').disabled) $('btnCobrar').click(); } });
 $('btnVerTodo').addEventListener('click', () => { verTodoCatalogo = true; renderProductos(); });
 $('btnCerrarResultados').addEventListener('click', limpiarBusqueda);
-$('sustitutos').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b && agregar(b.dataset.add, b.dataset.modo)) limpiarBusqueda(); });
-$('productos').addEventListener('click', e => {
-  const fila = e.target.closest('tr[data-fila]'); if (fila && !e.target.closest('button')) { selIdx = Number(fila.dataset.fila); renderProductos(); return; }
-  const eq = e.target.closest('[data-equiv]'); if (eq) return abrirEquiv(eq.dataset.equiv);
-  const b = e.target.closest('[data-add]'); if (b) { if (agregar(b.dataset.add, b.dataset.modo)) limpiarBusqueda(); return; }
-  const aj = e.target.closest('[data-ajustar]'); if (aj && esAdmin()) return abrirInventario('mov', aj.dataset.ajustar);
-  const ed = e.target.closest('[data-edit]'); if (ed && esAdmin()) abrirModal(ed.dataset.edit);
+function agregarDesdeFila(id, modo) { if (agregar(id, modo || 'caja', cantidadFila(id))) limpiarBusqueda(); }
+function manejarClickResultados(e) {
+  const b = e.target.closest('[data-add]'); if (b) return agregarDesdeFila(b.dataset.add, b.dataset.modo);
+  const fila = e.target.closest('tr[data-fila]'); if (fila && !e.target.closest('input')) { selIdx = Number(fila.dataset.fila); renderProductos(); }
+}
+function manejarCantidadResultados(e) {
+  const el = e.target.closest('[data-qres]'); if (!el) return;
+  if (e.type === 'input') cambiarCantidadFila(el.dataset.qres, el.value);
+  else if (e.type === 'keydown' && e.key === 'Enter') { e.preventDefault(); cambiarCantidadFila(el.dataset.qres, el.value); agregarDesdeFila(el.dataset.qres); }
+}
+['productos', 'sustitutos'].forEach(id => { $(id).addEventListener('click', manejarClickResultados); $(id).addEventListener('input', manejarCantidadResultados); $(id).addEventListener('keydown', manejarCantidadResultados); });
+$('infoProdBody').addEventListener('click', e => {
+  const aj = e.target.closest('[data-infoajustar]'), ed = e.target.closest('[data-infoedit]');
+  if (aj && esAdmin()) { $('modalInfoProd').classList.add('hidden'); abrirInventario('mov', aj.dataset.infoajustar); }
+  else if (ed && esAdmin()) { $('modalInfoProd').classList.add('hidden'); abrirModal(ed.dataset.infoedit); }
 });
 $('carrito').addEventListener('change', e => { const el = e.target.closest('[data-cant]'); if (el) fijarCantidad(el.dataset.cant, Number(el.value)); });
 $('carrito').addEventListener('click', e => {
