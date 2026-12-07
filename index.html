@@ -26,6 +26,7 @@ if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){if(k.in
 .welcome-actions{position:relative;z-index:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dashboard-welcome .logout-btn{margin-left:0;background:#ffffff1c;color:#fff;border:1px solid #ffffff55}.dashboard-welcome .logout-btn:hover{background:#ffffff33}
 .pos-search{position:sticky;top:0;z-index:6;background:#f3f7f9;padding:2px 0 14px;margin:-4px 0 4px}.pos-search .search-wrap{width:100%;max-width:none;min-width:0;height:46px;background:#fff;box-shadow:0 3px 12px #123b4b12}.pos-search .search-wrap input{font-size:14px}
 .pos-layout{display:block!important;grid-template-columns:none!important}.catalog-panel{width:100%;max-width:none}
+.top-actions .welcome-status{background:#e7f6ee;color:#0b6b46;border:1px solid #b7dfc8}.top-actions .logout-btn{margin-left:0}
 </style>
 
 <style>
@@ -200,37 +201,21 @@ body{background:#f3f7f9;color:var(--ink)}
 
       <main class="dashboard-content">
         <div id="avisoVersion" class="hidden mb-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800"></div>
-        <section class="dashboard-welcome">
-          <div><span class="welcome-kicker">PANEL DE CONTROL</span><h2>Bienvenido a <span id="welcomeNombre">FARMACIA PRO 2.0</span></h2><p>Administra tus ventas, inventario y operaciones desde un solo lugar.</p></div>
-          <div class="welcome-actions"><div class="welcome-status"><i></i> Sistema operativo</div><button id="btnSalir" class="logout-btn" type="button">Salir</button></div>
-        </section>
+        <div class="top-actions flex items-center justify-end gap-3 mb-3">
+          <div class="welcome-status"><i></i> Sistema operativo</div><button id="btnSalir" class="logout-btn" type="button">Salir</button>
+        </div>
         <div class="pos-search">
           <div class="rounded-t-xl bg-emerald-800 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm">
             <div class="flex items-center gap-2 min-w-0"><span class="opacity-80">Cliente:</span><b id="clienteBarra" class="truncate">Público general</b><button id="btnIdentificar" type="button" class="ml-1 rounded bg-white/15 hover:bg-white/25 px-2 py-0.5 text-xs font-semibold">F8 · Identificar</button></div>
             <div class="flex items-center gap-4"><span>Items: <b id="barraItems">0</b></span><span>Total venta: <b id="barraTotal" class="text-base">S/ 0.00</b></span></div>
           </div>
           <label class="search-wrap" style="border-radius:0 0 12px 12px"><span>⌕</span><input id="buscador" type="search" autocomplete="off" placeholder="Producto: busca por código, nombre o principio activo…"></label>
-          <div id="atajos" class="hidden sm:flex flex-wrap gap-1 mt-2 text-[11px]">
-            <button type="button" data-atajo="entero" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[Enter] Agregar entero</button>
-            <button type="button" data-atajo="fracc" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F2] Agregar fraccionado</button>
-            <button type="button" data-atajo="sust" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F3] Sustitutos</button>
-            <button type="button" data-atajo="info" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F4] Info producto</button>
-            <button type="button" data-atajo="ventas" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F6] Mis ventas</button>
-            <button type="button" data-atajo="cliente" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F8] Cliente</button>
-            <button type="button" data-atajo="cobrar" class="rounded border border-emerald-600 bg-emerald-50 px-2 py-1 font-semibold text-emerald-800 hover:bg-emerald-100">[F9] Cobrar</button>
-            <button type="button" data-atajo="esc" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-slate-100">[Esc] Cerrar</button>
-          </div>
+          
         </div>
         <div class="pos-layout">
           <section class="catalog-panel">
-            <div id="alertas" class="hidden mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm"></div>
-
-            <div id="ayudaBusqueda" class="mb-4 rounded-xl border border-dashed border-slate-300 bg-white/60 px-4 py-3 text-sm text-slate-500 flex flex-wrap items-center justify-between gap-2">
-              <span>🔎 Escribe en el buscador el nombre, principio activo, laboratorio o código del producto. <span id="totalCatalogo" class="text-slate-400"></span></span>
-              <button id="btnVerTodo" type="button" class="text-xs font-semibold text-emerald-700 hover:underline">Ver todo el catálogo</button>
-            </div>
-
-            <div id="resultadosBox" class="hidden mb-4 rounded-xl border bg-white shadow-sm">
+            
+                        <div id="resultadosBox" class="hidden mb-4 rounded-xl border bg-white shadow-sm">
               <div class="flex items-center justify-between gap-2 px-3 py-2 border-b bg-slate-50 rounded-t-xl">
                 <span id="estado" class="text-sm font-semibold text-slate-700">Cargando productos...</span>
                 <button id="btnCerrarResultados" type="button" class="text-xs text-slate-500 hover:text-slate-800">✕ Cerrar (Esc)</button>
@@ -258,6 +243,16 @@ body{background:#f3f7f9;color:var(--ink)}
               <button id="btnVaciar" type="button" class="text-sm text-slate-500 hover:text-red-600">Vaciar venta</button>
               <div class="flex items-center gap-4"><div class="text-right text-sm text-slate-500">Total a cobrar<div id="totalAccion" class="text-2xl font-extrabold text-slate-900">S/ 0.00</div></div><button id="btnAbrirCobro" type="button" disabled class="btn px-6 py-3 text-lg">Cobrar [F9]</button></div>
             </div>
+            <div id="atajos" class="hidden sm:flex flex-wrap gap-1 mt-3 text-[11px]">
+            <button type="button" data-atajo="entero" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[Enter] Agregar entero</button>
+            <button type="button" data-atajo="fracc" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F2] Agregar fraccionado</button>
+            <button type="button" data-atajo="sust" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F3] Sustitutos</button>
+            <button type="button" data-atajo="info" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F4] Info producto</button>
+            <button type="button" data-atajo="ventas" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F6] Mis ventas</button>
+            <button type="button" data-atajo="cliente" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-emerald-50">[F8] Cliente</button>
+            <button type="button" data-atajo="cobrar" class="rounded border border-emerald-600 bg-emerald-50 px-2 py-1 font-semibold text-emerald-800 hover:bg-emerald-100">[F9] Cobrar</button>
+            <button type="button" data-atajo="esc" class="rounded border bg-white px-2 py-1 font-semibold hover:bg-slate-100">[Esc] Cerrar</button>
+          </div>
           </section>
 
           
@@ -975,7 +970,6 @@ function aplicarMarca() {
   document.title = (n || 'FARMACIA PRO 2.0') + ' | Sistema de gestión';
   const bn = $('brandName'); bn.innerHTML = n ? esc(n) : 'FARMACIA <span>PRO 2.0</span>'; bn.title = n; bn.style.fontSize = n.length > 26 ? '13px' : n.length > 17 ? '15px' : '';
   $('brandCaption').textContent = n ? 'Sistema de gestión' : 'Sistema de gestión farmacéutica';
-  $('welcomeNombre').textContent = n || 'FARMACIA PRO 2.0';
 }
 const VERSION_API_REQUERIDA = 10;
 function iniciarDatos() {
@@ -1108,18 +1102,9 @@ function calcAlertas() {
   return g;
 }
 function renderAlertas() {
-  const g = calcAlertas(), box = $('alertas');
-  const urgentes = g.vencido.length + g.critico.length;
-  const b = $('badgeAlertas'); if (b) { b.textContent = urgentes; b.classList.toggle('hidden', !urgentes); }
+  const g = calcAlertas(), urgentes = g.vencido.length + g.critico.length;
+  const b = $('badgeAlertas'); if (b) { b.textContent = urgentes; b.classList.toggle('hidden', !urgentes); }   // el detalle está en el menú «Alertas de vencimiento»
   if ($('modalAlertas') && !$('modalAlertas').classList.contains('hidden')) renderAlertasModal();
-  if (!g.vencido.length && !g.critico.length && !g.alto.length && !g.aviso.length && !g.stock.length) { box.classList.add('hidden'); return; }
-  const chip = (n, txt, cls) => n ? '<span class="px-2 py-1 rounded-full text-xs font-semibold ' + cls + '">' + txt + ': ' + n + '</span>' : '';
-  box.innerHTML = '<div class="flex flex-wrap items-center gap-2"><b class="text-amber-800">⚠️ Alertas</b>' +
-    chip(g.vencido.length, 'Vencidos', 'bg-red-600 text-white') + chip(g.critico.length, 'Vencen ≤ 30 d', 'bg-red-100 text-red-700') +
-    chip(g.alto.length, '31–60 d', 'bg-amber-100 text-amber-800') + chip(g.aviso.length, '61–' + DIAS_POR_VENCER + ' d', 'bg-yellow-50 text-yellow-800 border border-yellow-200') +
-    chip(g.stock.length, 'Stock bajo', 'bg-slate-200 text-slate-700') +
-    '<button id="btnVerAlertas" type="button" class="ml-auto text-xs font-semibold text-emerald-700 underline">Ver detalle</button></div>';
-  box.classList.remove('hidden');
 }
 const ETIQ_VENC = { vencido: ['VENCIDO', 'bg-red-600 text-white'], critico: ['≤ 30 días', 'bg-red-100 text-red-700'], alto: ['31–60 días', 'bg-amber-100 text-amber-800'], aviso: ['Aviso', 'bg-yellow-50 text-yellow-800'] };
 function filasAlertas() {
@@ -1233,14 +1218,13 @@ function filaProducto(p, opts) {
 // Resultados de búsqueda. El detalle completo (stock, laboratorio, lote, vencimiento…) se ve con F4.
 function renderProductos() {
   const q = norm($('buscador').value.trim());
-  const box = $('resultadosBox'), ayuda = $('ayudaBusqueda');
-  $('totalCatalogo').textContent = productos.length ? productos.length + ' productos en el catálogo.' : '';
-  if (!q && !verTodoCatalogo) { box.classList.add('hidden'); ayuda.classList.remove('hidden'); $('productos').innerHTML = ''; resultadosActuales = []; selIdx = 0; renderSustitutos(); return; }
+  const box = $('resultadosBox');
+  if (!q && !verTodoCatalogo) { box.classList.add('hidden'); $('productos').innerHTML = ''; resultadosActuales = []; selIdx = 0; renderSustitutos(); return; }
   const lista = productos.filter(p => !q || [p.Nombre, p.Principio_Activo, p.Laboratorio, p.Concentracion, p.Codigo_Barras].some(v => norm(v).includes(q)));
   resultadosActuales = lista;
   const tope = q ? LIMITE_RESULTADOS : LIMITE_CATALOGO, visibles = lista.slice(0, tope);
   if (selIdx >= visibles.length) selIdx = Math.max(0, visibles.length - 1);
-  box.classList.remove('hidden'); ayuda.classList.add('hidden');
+  box.classList.remove('hidden');
   $('estado').textContent = lista.length + ' producto(s) encontrado(s)' + (lista.length > tope ? ' · mostrando ' + tope + ': escribe más para afinar' : '') + (lista.length ? ' · ↑↓ elegir · Enter agregar · F4 detalle' : '');
   $('productos').innerHTML = visibles.length ? visibles.map((p, idx) => filaProducto(p, { idx, sel: idx === selIdx })).join('')
     : '<tr><td colspan="6" class="py-5 text-center text-slate-400">No se encontraron productos con ese criterio.</td></tr>';
@@ -2777,7 +2761,6 @@ $('btnAbrirCobro').addEventListener('click', abrirCobro);
 $('btnCerrarCobro').addEventListener('click', cerrarCobro);
 $('modalCobro').addEventListener('keydown', e => { if (e.key === 'Escape') cerrarCobro(); });
 $('recibido').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('btnCobrar').disabled) $('btnCobrar').click(); } });
-$('btnVerTodo').addEventListener('click', () => { verTodoCatalogo = true; renderProductos(); });
 $('btnCerrarResultados').addEventListener('click', limpiarBusqueda);
 function agregarDesdeFila(id, modo) { if (agregar(id, modo || 'caja', cantidadFila(id))) limpiarBusqueda(); }
 function manejarClickResultados(e) {
@@ -2812,7 +2795,6 @@ $('btnCerrarAlertas').addEventListener('click', () => $('modalAlertas').classLis
 $('alFiltro').addEventListener('change', renderAlertasModal);
 $('alImprimir').addEventListener('click', imprimirAlertas);
 $('alBody').addEventListener('click', e => { const b = e.target.closest('[data-baja]'); if (b) darDeBaja(b.dataset.baja); });
-$('alertas').addEventListener('click', e => { if (e.target.closest('#btnVerAlertas')) abrirAlertas(); });
 
 $('btnCerrarEquiv').addEventListener('click', () => $('modalEquiv').classList.add('hidden'));
 $('eqLista').addEventListener('click', e => { const b = e.target.closest('[data-eqadd]'); if (b) { agregar(b.dataset.eqadd, b.dataset.modo); renderEquiv(); } });
