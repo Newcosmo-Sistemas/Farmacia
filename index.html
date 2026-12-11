@@ -1365,7 +1365,7 @@ function cabeceraTicket() {
 }
 // Boleta de venta INTERNA (numeración propia del sistema; no es comprobante electrónico SUNAT)
 function imprimirBoleta(b, copia) {
-  const lineas = (b.lineas || []).map(l => '<tr><td colspan="2">' + esc(l.nombre) + '</td></tr><tr><td class="s">' + l.cantidad + ' × ' + moneda(l.precio) + ' (' + (l.modo === 'unidad' ? 'unid.' : 'caja') + ')</td><td>' + moneda(l.subtotal) + '</td></tr>').join('');
+  const lineas = (b.lineas || []).map(l => '<tr><td colspan="2" style="text-align:left;font-weight:bold">' + esc(l.nombre) + '</td></tr><tr><td class="s">' + l.cantidad + ' × ' + moneda(l.precio) + ' (' + (l.modo === 'unidad' ? 'unid.' : 'caja') + ')</td><td>' + moneda(l.subtotal) + '</td></tr>').join('');
   const c = b.cliente || {}, cr = b.credito, rx = b.receta;
   const fila = (t, x) => '<tr><td>' + t + '</td><td>' + x + '</td></tr>';
   const totales = '<table>' + fila('Subtotal', moneda(b.subtotal)) + (Number(b.descuento) ? fila('Descuento', '- ' + moneda(b.descuento)) : '') + '<tr><td><b>TOTAL</b></td><td><b>' + moneda(b.total) + '</b></td></tr>' + fila('Pago', esc(b.metodo)) +
